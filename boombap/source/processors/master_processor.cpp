@@ -187,8 +187,8 @@ void master_processor::master_audio_buffer(juce::AudioBuffer<float>& audio_buffe
         band_splitter::sum_four_bands(compressor_four_bands, audio_buffer);
 
         mx::Settings s;
-        s.targetLUFS  = -7.0;
-        s.ceilingdBTP = -0.5;
+        s.targetLUFS  = -9.0;
+        s.ceilingdBTP = -1.3;
 
         [[maybe_unused]] mx::Result r = mx::maximize (audio_buffer, specs.sampleRate, s);
     }

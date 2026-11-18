@@ -1006,8 +1006,8 @@ def master_boombap_cpp(
             "dr": round(float(final_dr), 1),
             "duration": round(float(duration), 2),
             "genre": "boombap",
-            "target_lufs": -8.5,
-            "target_tp_db": -0.5,
+            "target_lufs": -9.0,
+            "target_tp_db": -1.3,
             "engine": "xavier_boombap_juce",
         }
     finally:
