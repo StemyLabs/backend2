@@ -31,6 +31,31 @@ const googleClient = env.GOOGLE_CLIENT_ID
 const generateVerificationOtp = () =>
   String(Math.floor(100000 + Math.random() * 900000));
 
+export function isValidEmail(email) {
+  if (!email || typeof email !== "string") return false;
+  const trimmed = email.trim();
+  const emailRegex = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+  if (!emailRegex.test(trimmed)) return false;
+
+  const atIndex = trimmed.indexOf("@");
+  if (atIndex <= 0) return false;
+  const localPart = trimmed.slice(0, atIndex);
+
+  // Reject if local part ends with a '+' with nothing after it (e.g. "user+@domain.com")
+  if (localPart.endsWith("+") || localPart.startsWith("+")) {
+    return false;
+  }
+
+  const plusParts = localPart.split("+");
+  for (let i = 1; i < plusParts.length; i++) {
+    if (!plusParts[i] || plusParts[i].length === 0) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 export const signup = async (req, res) => {
   try {
     const { email, password, displayName, firstName, lastName } = req.body;
@@ -38,6 +63,13 @@ export const signup = async (req, res) => {
       return res
         .status(400)
         .json({ message: "Email and password are required" });
+    }
+
+    if (!isValidEmail(email)) {
+      return res.status(400).json({
+        message:
+          "Please enter a valid email address. Plus-addressing requires a tag (e.g. name+test@gmail.com).",
+      });
     }
 
     const normalizedEmail = String(email).trim().toLowerCase();
