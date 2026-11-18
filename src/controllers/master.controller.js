@@ -7,7 +7,10 @@ import {
   getMasterMp3PathIfExists,
   ensureWavOnDisk,
   resolveLocalWavPath,
+  embedWavMetadata,
+  resolveArtworkBuffer,
 } from "../services/audio-export.service.js";
+import NodeID3 from "node-id3";
 import { PURGED_URL } from "../services/retention.service.js";
 import { MASTER_TMP_DIR, ensureMasterTmpDir } from "../utils/master-temp.js";
 import https from "https";
@@ -177,12 +180,25 @@ const streamFileDownload = (res, filePath, master, { contentType, ext, requested
   stream.pipe(res);
 };
 
-const streamWavDownload = (res, filePath, master, requestedFilename = null) =>
-  streamFileDownload(res, filePath, master, {
+const streamWavDownload = async (res, filePath, master, requestedFilename = null) => {
+  try {
+    const existing = NodeID3.read(filePath);
+    if (!existing?.image?.imageBuffer && master?.metadata) {
+      const artBuf = await resolveArtworkBuffer(master.id, master.metadata);
+      if (artBuf?.length) {
+        await embedWavMetadata(filePath, master.metadata, artBuf);
+      }
+    }
+  } catch (err) {
+    console.warn("[DOWNLOAD] Non-fatal WAV artwork embed check:", err.message);
+  }
+
+  return streamFileDownload(res, filePath, master, {
     contentType: "audio/wav",
     ext: "wav",
     requestedFilename,
   });
+};
 
 const streamMp3Download = (res, filePath, master, requestedFilename = null) =>
   streamFileDownload(res, filePath, master, {
@@ -466,9 +482,16 @@ export const getMasterDownload = async (req, res) => {
     }
   }
 
-  const localPath = resolveLocalWavPath(master);
+  let localPath = resolveLocalWavPath(master);
+  if (!localPath && master.outputUrl && !master.outputUrl.startsWith("local://")) {
+    try {
+      localPath = await ensureWavOnDisk(master);
+    } catch (e) {
+      console.warn("[DOWNLOAD] ensureWavOnDisk failed, falling back to storage proxy:", e.message);
+    }
+  }
   if (localPath) {
-    return streamWavDownload(res, localPath, master, requestedFilename);
+    return await streamWavDownload(res, localPath, master, requestedFilename);
   }
 
   // Fall back to R2 (or wait if background upload still running)

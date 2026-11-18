@@ -6,7 +6,7 @@ import path from "path";
 import ffmpegPath from "ffmpeg-static";
 import NodeID3 from "node-id3";
 import { getMasterOutputPath, MASTER_TMP_DIR } from "../utils/master-temp.js";
-import { getDownloadUrl } from "./storage.service.js";
+import { getDownloadUrl, readLocalStorage } from "./storage.service.js";
 import { getLocalDownloadPath } from "./queue.service.js";
 
 const mp3Cache = new Map();
@@ -51,92 +51,156 @@ const guessImageMime = (buffer) => {
   return "image/jpeg";
 };
 
-const fetchArtworkBuffer = async (metadata) => {
+export const resolveArtworkBuffer = async (masterId, metadata) => {
+  // 1. Check local disk for masterId artwork cache
+  if (masterId) {
+    for (const ext of [".png", ".jpg", ".jpeg", ".webp"]) {
+      const p = path.join(MASTER_TMP_DIR, `${masterId}-artwork${ext}`);
+      if (fs.existsSync(p)) {
+        try {
+          const buf = await fsp.readFile(p);
+          if (buf?.length) return buf;
+        } catch {}
+      }
+    }
+  }
+
+  // 2. Check metadata.artworkUrl
   const artUrl = metadata?.artworkUrl;
   if (!artUrl) return null;
+
   try {
+    // 2a. local:// URL
+    if (artUrl.startsWith("local://")) {
+      const localBuf = await readLocalStorage(artUrl);
+      if (localBuf?.length) return localBuf;
+      const fallbackP = path.join(MASTER_TMP_DIR, path.basename(artUrl));
+      if (fs.existsSync(fallbackP)) {
+        const buf = await fsp.readFile(fallbackP);
+        if (buf?.length) return buf;
+      }
+    }
+
+    // 2b. direct http(s) URL
+    if (artUrl.startsWith("http://") || artUrl.startsWith("https://")) {
+      const resp = await fetch(artUrl);
+      if (resp.ok) {
+        return Buffer.from(await resp.arrayBuffer());
+      }
+    }
+
+    // 2c. R2 / S3 signed URL
     const signedUrl = await getDownloadUrl(artUrl);
-    const resp = await fetch(signedUrl);
-    if (!resp.ok) return null;
-    return Buffer.from(await resp.arrayBuffer());
+    if (signedUrl && signedUrl !== artUrl) {
+      const resp = await fetch(signedUrl);
+      if (resp.ok) {
+        return Buffer.from(await resp.arrayBuffer());
+      }
+    }
   } catch (err) {
-    console.warn("[DOWNLOAD] Failed to fetch artwork for MP3 tags:", err.message);
-    return null;
+    console.warn("[DOWNLOAD] Failed to resolve artwork buffer:", err.message);
   }
+
+  return null;
 };
 
-/** Write ID3v2 tags onto an MP3 from master metadata (incl. ISRC, composer, copyright). */
-export const embedMp3Metadata = async (mp3Path, metadata, artworkBuffer = null) => {
+export const fetchArtworkBuffer = (metadata) => resolveArtworkBuffer(null, metadata);
+
+export const buildId3Tags = (metadata, artworkBuffer = null) => {
   const meta = metadata && typeof metadata === "object" ? metadata : null;
-  if (!meta) return;
+  if (!meta && !artworkBuffer) return null;
 
   const tags = {};
   const set = (key, val) => {
     if (val != null && String(val).trim()) tags[key] = String(val).trim();
   };
 
-  set("title", meta.title);
-  set("artist", meta.artist);
-  set("album", meta.album);
-  set("year", meta.year);
-  set("trackNumber", meta.track);
-  set("genre", meta.genre);
-  set("composer", meta.composer);
-  const copyright =
-    meta.copyright ||
-    (meta.copyrightYear ? `℗ ${meta.copyrightYear}` : null);
-  set("copyright", copyright);
-  if (meta.isrc) tags.ISRC = String(meta.isrc).trim();
-  set("publisher", meta.publisher || meta.label);
-  set("bpm", meta.bpm);
-  // node-id3 uses `initialKey` for TKEY in some versions; also set userDefined
-  if (meta.key) {
-    tags.initialKey = String(meta.key).trim();
+  if (meta) {
+    set("title", meta.title);
+    set("artist", meta.artist);
+    set("album", meta.album);
+    set("year", meta.year);
+    set("trackNumber", meta.track);
+    set("genre", meta.genre);
+    set("composer", meta.composer);
+    const copyright =
+      meta.copyright ||
+      (meta.copyrightYear ? `℗ ${meta.copyrightYear}` : null);
+    set("copyright", copyright);
+    if (meta.isrc) tags.ISRC = String(meta.isrc).trim();
+    set("publisher", meta.publisher || meta.label);
+    set("bpm", meta.bpm);
+    if (meta.key) {
+      tags.initialKey = String(meta.key).trim();
+    }
+
+    const commentParts = [];
+    if (meta.comment) commentParts.push(String(meta.comment));
+    if (meta.upc) commentParts.push(`UPC:${meta.upc}`);
+    if (meta.explicit) commentParts.push(`Content:${meta.explicit}`);
+    if (meta.label && meta.publisher && meta.label !== meta.publisher) {
+      commentParts.push(`Label:${meta.label}`);
+    } else if (meta.label && !meta.publisher) {
+      commentParts.push(`Label:${meta.label}`);
+    }
+    if (commentParts.length) {
+      set("comment", { language: "eng", text: commentParts.join(" | ") });
+    }
+
+    if (meta.upc) {
+      tags.userDefinedText = [
+        ...(Array.isArray(tags.userDefinedText) ? tags.userDefinedText : []),
+        { description: "UPC", value: String(meta.upc).trim() },
+      ];
+    }
   }
 
-  const commentParts = [];
-  if (meta.comment) commentParts.push(String(meta.comment));
-  if (meta.upc) commentParts.push(`UPC:${meta.upc}`);
-  if (meta.explicit) commentParts.push(`Content:${meta.explicit}`);
-  if (meta.label && meta.publisher && meta.label !== meta.publisher) {
-    commentParts.push(`Label:${meta.label}`);
-  } else if (meta.label && !meta.publisher) {
-    commentParts.push(`Label:${meta.label}`);
-  }
-  if (commentParts.length) {
-    set("comment", { language: "eng", text: commentParts.join(" | ") });
-  }
-
-  if (meta.upc) {
-    tags.userDefinedText = [
-      ...(Array.isArray(tags.userDefinedText) ? tags.userDefinedText : []),
-      { description: "UPC", value: String(meta.upc).trim() },
-    ];
-  }
-
-  let artBuf = artworkBuffer;
-  if (!artBuf && meta.artworkUrl) {
-    artBuf = await fetchArtworkBuffer(meta);
-  }
-  if (artBuf?.length) {
-    const mime = guessImageMime(artBuf);
-    console.log("[MP3] Embedding artwork: %d bytes, type=%s", artBuf.length, mime);
+  if (artworkBuffer?.length) {
+    const mime = guessImageMime(artworkBuffer);
     tags.image = {
       mime,
       type: { id: 3, name: "front cover" },
       description: "Cover",
-      imageBuffer: artBuf,
+      imageBuffer: artworkBuffer,
     };
-  } else if (meta?.artworkUrl) {
-    console.warn("[MP3] Artwork URL present but could not load image buffer for:", meta.artworkUrl);
   }
 
-  if (Object.keys(tags).length === 0) return;
+  return Object.keys(tags).length ? tags : null;
+};
+
+/** Embed ID3v2 tags and APIC cover art onto a WAV file. */
+export const embedWavMetadata = async (wavPath, metadata, artworkBuffer = null) => {
+  if (!fs.existsSync(wavPath)) return false;
+  let artBuf = artworkBuffer;
+  if (!artBuf && metadata?.artworkUrl) {
+    artBuf = await resolveArtworkBuffer(null, metadata);
+  }
+  const tags = buildId3Tags(metadata, artBuf);
+  if (!tags) return false;
+  try {
+    const ok = NodeID3.write(tags, wavPath);
+    console.log(`[WAV] Embedded ID3 metadata & cover art: ${path.basename(wavPath)} (ok=${ok}, art=${artBuf ? artBuf.length + " bytes" : "none"})`);
+    return ok;
+  } catch (err) {
+    console.warn(`[WAV] Failed to embed ID3 tags: ${err.message}`);
+    return false;
+  }
+};
+
+/** Write ID3v2 tags onto an MP3 from master metadata (incl. ISRC, composer, copyright, cover art). */
+export const embedMp3Metadata = async (mp3Path, metadata, artworkBuffer = null) => {
+  let artBuf = artworkBuffer;
+  if (!artBuf && metadata?.artworkUrl) {
+    artBuf = await resolveArtworkBuffer(null, metadata);
+  }
+  const tags = buildId3Tags(metadata, artBuf);
+  if (!tags) return;
 
   const ok = NodeID3.update(tags, mp3Path);
   if (!ok) {
     throw new Error("Failed to embed ID3 metadata into MP3");
   }
+  console.log(`[MP3] Embedded ID3 metadata & cover art: ${path.basename(mp3Path)} (art=${artBuf ? artBuf.length + " bytes" : "none"})`);
 };
 
 /** Resolve local mastered WAV if it exists on disk. */
@@ -244,7 +308,7 @@ export const getMasterMp3Path = async (masterId, wavPath, metadata = null) => {
     return outPath;
   }
 
-  const artworkBuffer = await fetchArtworkBuffer(metadata);
+  const artworkBuffer = await resolveArtworkBuffer(masterId, metadata);
 
   await runFfmpeg([
     "-y",

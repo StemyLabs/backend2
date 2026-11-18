@@ -9,6 +9,7 @@ import { masterReadyEmail } from "../utils/email-templates.js";
 import { createAccessToken } from "../utils/tokens.js";
 import { MASTER_TMP_DIR, getMasterOutputPath } from "../utils/master-temp.js";
 import { getDownloadUrl, uploadStream, readLocalStorage } from "./storage.service.js";
+import { embedWavMetadata } from "./audio-export.service.js";
 import fs from "fs";
 import fsp from "fs/promises";
 import path from "path";
@@ -488,6 +489,13 @@ const runMasteringJob = async (jobData) => {
       fileStream.on("finish", resolve);
       fileStream.on("error", reject);
     });
+
+    try {
+      await embedWavMetadata(tmpPath, master.metadata, artBuf);
+    } catch (tagErr) {
+      console.warn("[QUICK MASTER] Failed to embed WAV tags during finalization:", tagErr.message);
+    }
+
     marks.push(T("write_local"));
     await updateProgress(masterId, 95, "Finalizing...");
 
