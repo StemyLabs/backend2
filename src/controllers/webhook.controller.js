@@ -16,10 +16,10 @@ const mapStatus = (status) => {
 };
 
 const planFromStripeSub = (sub) => {
-  if (sub?.metadata?.plan === "PRO") return "PRO";
+  if (sub?.metadata?.plan === "PRO" || sub?.metadata?.plan === "PLUS") return "PRO";
   if (sub?.metadata?.plan === "BASIC") return "BASIC";
   const priceId = sub?.items?.data?.[0]?.price?.id;
-  if (priceId && priceId === env.STRIPE_PRO_PRICE_ID) return "PRO";
+  if (priceId && (priceId === env.STRIPE_PRO_PRICE_ID || priceId === env.STRIPE_PLUS_PRICE_ID)) return "PRO";
   return "BASIC";
 };
 

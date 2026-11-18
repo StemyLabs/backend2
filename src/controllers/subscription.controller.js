@@ -153,14 +153,85 @@ export const createCheckoutSession = async (req, res) => {
         return res.json({ message: "Subscription is already on this plan", updated: true });
       }
 
-      const portalUrl = await createBillingPortalRedirect(
-        latestSub.stripeCustomerId,
-        buildFrontendUrl("home.html?portal=return&intent=plan-change")
-      );
-      return res.json({
-        message: "Redirecting to Stripe to confirm plan change",
-        url: portalUrl,
-      });
+      try {
+        // Directly upgrade or switch the subscription in Stripe
+        const updatedSub = await stripe.subscriptions.update(latestSub.stripeSubscriptionId, {
+          items: [{
+            id: currentItem.id,
+            price: selected.priceId,
+          }],
+          proration_behavior: "always_invoice",
+          payment_behavior: "pending_if_incomplete",
+          metadata: {
+            userId: req.userId,
+            plan: selected.plan,
+            tier: selected.tier || selected.plan,
+          },
+        });
+
+        const mappedStatus = mapStripeStatus(updatedSub.status);
+        const periodEnd = updatedSub.current_period_end
+          ? new Date(updatedSub.current_period_end * 1000)
+          : latestSub.currentPeriodEnd;
+
+        await prisma.subscription.update({
+          where: { id: latestSub.id },
+          data: {
+            plan: selected.plan,
+            status: mappedStatus,
+            currentPeriodEnd: periodEnd,
+          },
+        });
+
+        await prisma.user.update({
+          where: { id: req.userId },
+          data: { plan: selected.plan },
+        });
+
+        await syncRetentionFromSubscriptionUpdate({
+          userId: req.userId,
+          status: mappedStatus,
+          stripeSub: updatedSub,
+        });
+
+        // Check if invoice requires customer confirmation / 3DS
+        if (updatedSub.latest_invoice) {
+          try {
+            const invoice = typeof updatedSub.latest_invoice === "string"
+              ? await stripe.invoices.retrieve(updatedSub.latest_invoice)
+              : updatedSub.latest_invoice;
+            if (invoice?.hosted_invoice_url && (invoice.status === "open" || invoice.status === "uncollectible")) {
+              return res.json({
+                message: "Payment confirmation required for upgrade",
+                url: invoice.hosted_invoice_url,
+                updated: true,
+                plan: selected.plan,
+                tier: selected.tier || "PLUS",
+              });
+            }
+          } catch (invErr) {
+            console.warn("[Upgrade Invoice] Check warning:", invErr.message);
+          }
+        }
+
+        return res.json({
+          message: `Plan upgraded to ${selected.tier === "PLUS" ? "Plus" : selected.tier || "Plus"} successfully!`,
+          updated: true,
+          plan: selected.plan,
+          tier: selected.tier || "PLUS",
+        });
+      } catch (updateErr) {
+        console.warn("[Stripe Sub Update] Direct update error, falling back to portal or checkout:", updateErr.message);
+        // If direct subscription update is not supported for this customer state, open billing portal with plan change
+        const portalUrl = await createBillingPortalRedirect(
+          latestSub.stripeCustomerId,
+          buildFrontendUrl("profile.html?portal=return&intent=plan-change")
+        );
+        return res.json({
+          message: "Redirecting to Stripe to confirm plan change",
+          url: portalUrl,
+        });
+      }
     }
 
     const customerId = await ensureStripeCustomerForUser(req.userId);
