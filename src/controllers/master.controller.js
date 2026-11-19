@@ -397,10 +397,12 @@ export const createQuickMaster = async (req, res) => {
     console.log("[QUICK MASTER] Database record created with ID:", master.id);
 
     console.log("[QUICK MASTER] Enqueuing mastering job...");
+    const isPriority = req.user?.plan === "PLUS" || req.user?.plan === "PRO";
     await enqueueMasteringJob(
       master.id,
       audioDiskPath || null,
       artworkCachePath,
+      isPriority,
     );
     console.log(
       "[QUICK MASTER] Master %s returned QUEUED — client polls GET /masters/:id",

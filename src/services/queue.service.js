@@ -661,7 +661,7 @@ if (workerRedis) {
   console.warn("[QUICK MASTER] REDIS_URL not set — mastering queue disabled");
 }
 
-export const enqueueMasteringJob = async (masterId, sourcePath, artworkPath = null) => {
+export const enqueueMasteringJob = async (masterId, sourcePath, artworkPath = null, isPriority = false) => {
   let sourceDiskPath = null;
   let artworkDiskPath = null;
 
@@ -727,15 +727,17 @@ export const enqueueMasteringJob = async (masterId, sourcePath, artworkPath = nu
     return;
   }
 
+  const priority = isPriority ? 1 : 10;
   try {
     const job = await masteringQueue.add("process", jobData, {
       jobId: masterId,
+      priority,
       removeOnComplete: 100,
       removeOnFail: 50,
       attempts: 2,
       backoff: { type: "fixed", delay: 5000 },
     });
-    console.log("[QUICK MASTER] Job queued:", masterId, `(job ${job.id})`);
+    console.log("[QUICK MASTER] Job queued:", masterId, `(job ${job.id}, priority ${priority})`);
   } catch (err) {
     if (String(err.message || err).includes("Job already exists")) {
       console.warn("[QUICK MASTER] Job already in Redis — removing stale job and re-adding");
@@ -743,6 +745,7 @@ export const enqueueMasteringJob = async (masterId, sourcePath, artworkPath = nu
       await stale?.remove();
       await masteringQueue.add("process", jobData, {
         jobId: masterId,
+        priority,
         removeOnComplete: 100,
         removeOnFail: 50,
         attempts: 2,
