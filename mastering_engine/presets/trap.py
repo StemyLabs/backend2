@@ -1,5 +1,7 @@
 """
 Trap preset — heavy 808 sub, aggressive comp, bright hits.
+Connected to Ahmad's C++ mastering engine (stemy_trap_master, trap-p3c-C1).
+Serves as calibrated Python DSP fallback if C++ binary is offline.
 """
 
 TRAP = {
@@ -23,6 +25,6 @@ TRAP = {
         "threshold_db": -1.0,
         "release_ms": 50.0,
     },
-    "target_lufs": -14.0,
+    "target_lufs": -9.0,
     "target_tp_db": -1.0,
 }

@@ -1,0 +1,1134 @@
+{
+  "package": "STEMY_Trap_Final_Handoff_v1_Oct24-2026",
+  "approved_version": "trap-p3c-C1",
+  "approved_config": "config/trap/C1_floor-0.5.json",
+  "approved_config_sha256": "b3e1812531d2506f0a85e420d3b3cbd00ece71c6369c51e0e42628a3d26783a8",
+  "git_HEAD_at_evaluation": "ad4a1a5ccd3c42b0ac08e94585a33792532c9afc",
+  "evaluation_binary_sha256": "8bfa860a4e267859325dd17095af40c7d292421077f2915719c2bdc31d1103e3",
+  "staged_rebuild_binary_sha256": "8bfa860a4e267859325dd17095af40c7d292421077f2915719c2bdc31d1103e3",
+  "binary_match": true,
+  "file_count": 224,
+  "source_manifest_aggregate_sha256": "704916370c79c75d2b59450eea4be443ea6e5f0c152fee339b3b84f8d386f4b8",
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "62e3bc64aea1b366e538a008a483131a036436841a1067a95692313202dc73d8",
+      "bytes": 56
+    },
+    {
+      "path": "ALI_INTEGRATION.md",
+      "sha256": "ede91f7501503723f8b4aa01d621a7ac1951acb1248b7d02e3b27c3036c3bc0f",
+      "bytes": 3550
+    },
+    {
+      "path": "BUILD_AND_TEST_REPORT.md",
+      "sha256": "e7076a57605f551115e54e309a45d6d4f2b118d75776b009906dea6c093b5232",
+      "bytes": 4901
+    },
+    {
+      "path": "CMakeLists.txt",
+      "sha256": "691c0345a9cc47d1d7a06d229d94f39b21f2ac1e7213d8edd12d619115f5fd78",
+      "bytes": 2999
+    },
+    {
+      "path": "KNOWN_LIMITATIONS.md",
+      "sha256": "524cf51514ae399d057059b68845694f8b55ba67aa82e1d5d0435792f21eaa5b",
+      "bytes": 2946
+    },
+    {
+      "path": "LOCKED_SETTINGS.md",
+      "sha256": "41044f87e56f27b81110c0ac4f9cb532f627a441a84dc8d02c38d314bd816ba6",
+      "bytes": 5093
+    },
+    {
+      "path": "README_HANDOFF.md",
+      "sha256": "2b6ff6fefb170c0efffcf2883fbe5c78dabae87d9f2c7e231f653c156d706c9e",
+      "bytes": 4392
+    },
+    {
+      "path": "VERSION.txt",
+      "sha256": "7e6d38185796463b0b5c0dbd06643103e22d8de7664a96102829373e21dd034f",
+      "bytes": 456
+    },
+    {
+      "path": "config/hiphop/default.json",
+      "sha256": "bde67233769f0423411b917118046291e664687e29d7dedcd49fc7a0c7fb835b",
+      "bytes": 762
+    },
+    {
+      "path": "config/hiphop/final_approved.json",
+      "sha256": "b4d15cdda27d6f3bd54b97e62a08204cca1e5aa712c2f62b8eb2fb0b72bf701b",
+      "bytes": 2578
+    },
+    {
+      "path": "config/hiphop/final_r1.json",
+      "sha256": "c55e68b204b75580a95b8e617a4a07830768820f10b5fdcb42fe5678f98b8601",
+      "bytes": 2560
+    },
+    {
+      "path": "config/hiphop/final_r2.json",
+      "sha256": "b4ad36a48b5486fcc39aa8d7ed399e27de7bf6eae7b82433bf9e0902941dc71a",
+      "bytes": 2599
+    },
+    {
+      "path": "config/hiphop/final_v2.json",
+      "sha256": "cf6e3595d87fe0bda1480f75f78173fb54f4b796fceb018f1d10230abdea881a",
+      "bytes": 2962
+    },
+    {
+      "path": "config/trap/C1_floor-0.5.json",
+      "sha256": "b3e1812531d2506f0a85e420d3b3cbd00ece71c6369c51e0e42628a3d26783a8",
+      "bytes": 328
+    },
+    {
+      "path": "config/trap/dev_phase2.json",
+      "sha256": "3378d82d1926bf8294413f1dfb6054f0bb6be303009bb0dad8b55c74d5d3cb76",
+      "bytes": 572
+    },
+    {
+      "path": "config/trap/final_approved_C1_floor-0.5.json",
+      "sha256": "b3e1812531d2506f0a85e420d3b3cbd00ece71c6369c51e0e42628a3d26783a8",
+      "bytes": 328
+    },
+    {
+      "path": "include/stemy/adaptive/adaptive_engine.h",
+      "sha256": "95eee10269178e8435eb4253db65180c4e678625088b1b143e39fa45b91b988f",
+      "bytes": 681
+    },
+    {
+      "path": "include/stemy/adaptive/parameter_range.h",
+      "sha256": "23810e36ddc4a52ea2090242ad79b203b4ded736407999d3b91df502e215ba37",
+      "bytes": 616
+    },
+    {
+      "path": "include/stemy/adaptive/processing_decision.h",
+      "sha256": "38db5b817309235f3e1877bd8c7e7a666a0a6daa85311e39e0cbb7f729e9807b",
+      "bytes": 2605
+    },
+    {
+      "path": "include/stemy/analysis/analysis_pipeline.h",
+      "sha256": "6f8c385f9f8df62906e53ab71ab2aae6ad8901a78e23ed9a78ff5c7869b1ca65",
+      "bytes": 518
+    },
+    {
+      "path": "include/stemy/analysis/analysis_result.h",
+      "sha256": "6903880f956a06d728e527975f2e51314ce85f2f9a518afd755c41c1f36a4a8f",
+      "bytes": 2873
+    },
+    {
+      "path": "include/stemy/analysis/analyzer.h",
+      "sha256": "a7e0497edc87744a140c515f8ba2c67d83e64f52e0b3a2090a67a7d76ad9604c",
+      "bytes": 647
+    },
+    {
+      "path": "include/stemy/analysis/dynamics_analyzer.h",
+      "sha256": "a4bd5bcdd2518278b40bf22e79117cfaaf21cca7836d4f354e4468e6b9d0477c",
+      "bytes": 450
+    },
+    {
+      "path": "include/stemy/analysis/loudness_analyzer.h",
+      "sha256": "d8e241adb2a9682a2ebb52d73dc34903fd95d25b3cfb8dba07e2e50896919f5b",
+      "bytes": 497
+    },
+    {
+      "path": "include/stemy/analysis/peak_analyzer.h",
+      "sha256": "29769f67cf739e7345075dfeb43eac757bb8e25ea98d598a0de99d15a9b5cfa5",
+      "bytes": 439
+    },
+    {
+      "path": "include/stemy/analysis/spectral_analyzer.h",
+      "sha256": "9beb6715ad8d85014e50357e922158b205255cc8d8686452ca55de3342d8c8d7",
+      "bytes": 448
+    },
+    {
+      "path": "include/stemy/analysis/stereo_analyzer.h",
+      "sha256": "615904b853fc2d03629905817919afbc449356d70534b4dbd711729705a8b422",
+      "bytes": 437
+    },
+    {
+      "path": "include/stemy/analysis/true_peak_analyzer.h",
+      "sha256": "010352995b4431c291c24938f5512798c032b633f35b7f3d1c28f4fdea722d6a",
+      "bytes": 587
+    },
+    {
+      "path": "include/stemy/analysis/true_peak_measure.h",
+      "sha256": "8a0a39144fedec0ca08546fcc34ebb503b304e7163010b237337a00671145865",
+      "bytes": 1610
+    },
+    {
+      "path": "include/stemy/audio/audio_buffer.h",
+      "sha256": "09339533a25515a8a6048ce326c39072c718530ec69b2d0697fcc49feb734a5d",
+      "bytes": 1537
+    },
+    {
+      "path": "include/stemy/audio/audio_format.h",
+      "sha256": "3e8d2d3e6ff4406ebbc4b509cb384bfff74e3c538e22887b9c3fe2d0194b4bb5",
+      "bytes": 707
+    },
+    {
+      "path": "include/stemy/audio/wav_io.h",
+      "sha256": "85bd2ad40c0980731237518391fbfe6348dd5305087e0d63d1d7502209182684",
+      "bytes": 1451
+    },
+    {
+      "path": "include/stemy/config/config_loader.h",
+      "sha256": "2f18ef8d7cf52fc1d8dcf9ba57db67431862e3ee08d6862b5478944a88ae0057",
+      "bytes": 405
+    },
+    {
+      "path": "include/stemy/config/trap_config_loader.h",
+      "sha256": "38ec1af023133cae699678c7e78c52e6dad2d94727c29a319975d2443dfb7994",
+      "bytes": 458
+    },
+    {
+      "path": "include/stemy/core/dsp_math.h",
+      "sha256": "2a90173e76fcb0d07d4431cd1d75db73236eaf273cd8527d4ffb281b40a2f963",
+      "bytes": 725
+    },
+    {
+      "path": "include/stemy/core/status.h",
+      "sha256": "c285e7c55847f06c8c53cd4fb1dfe418b984bd10d1b1a725be8b040df71ec869",
+      "bytes": 663
+    },
+    {
+      "path": "include/stemy/dsp/audio_safety.h",
+      "sha256": "e2eb660166cf9b65bc36ddc078fae212915acf618700e69565702fa1289cc5c5",
+      "bytes": 2215
+    },
+    {
+      "path": "include/stemy/dsp/biquad.h",
+      "sha256": "08268643598b51c55b583f1900814331a2f6781b5503eff9b5e46c670723adf9",
+      "bytes": 1057
+    },
+    {
+      "path": "include/stemy/dsp/compressor.h",
+      "sha256": "4fcd088d999cbd89331ddf66c9f081c790f995138affb3eb7aa2e41baa2af718",
+      "bytes": 883
+    },
+    {
+      "path": "include/stemy/dsp/eq.h",
+      "sha256": "b4401234fdc3f0e5c009f33113c1134d7a5348909f3da42ef12cbcaa53a784aa",
+      "bytes": 1056
+    },
+    {
+      "path": "include/stemy/dsp/gain_stage.h",
+      "sha256": "610a02383be55c1b19129ab23d68749697bceca9e313a8c9653bb2c98e85aec6",
+      "bytes": 461
+    },
+    {
+      "path": "include/stemy/dsp/limiter.h",
+      "sha256": "1e297c7b4dbf2f7e9422dc815634bd914d24006ca8881ceeadc8b8f1806d4935",
+      "bytes": 2341
+    },
+    {
+      "path": "include/stemy/dsp/low_end_control.h",
+      "sha256": "700f07f3f9143d95603e0a6fee76c2202f27ef0a170876d00ec005e26ce65f09",
+      "bytes": 1427
+    },
+    {
+      "path": "include/stemy/dsp/saturation.h",
+      "sha256": "cc89a0d31c06c480e2b065eecf877309049c905afd3cf8334d63608a9c52ab93",
+      "bytes": 897
+    },
+    {
+      "path": "include/stemy/dsp/soft_peak_rounder.h",
+      "sha256": "fe235af775a8c6e52956fab257aa8d99d64d48f7c35484b3ab67a669def464e9",
+      "bytes": 1073
+    },
+    {
+      "path": "include/stemy/dsp/stereo_processor.h",
+      "sha256": "aad2e16639dd5190ff13357fc2c3ad5211258507598a4254deb482ca7368804c",
+      "bytes": 1026
+    },
+    {
+      "path": "include/stemy/dsp/transient_controller.h",
+      "sha256": "e56411e2e902a3de59a7602b0aabc618e602da19679cadb702c2d656b5b92ed6",
+      "bytes": 1202
+    },
+    {
+      "path": "include/stemy/dsp/true_peak_safety.h",
+      "sha256": "43ead308d51d0e93f715ff8379e5d29f6565f402da532618b825a6b8ed17b40e",
+      "bytes": 891
+    },
+    {
+      "path": "include/stemy/fft/fft_engine.h",
+      "sha256": "6d69c085e712fd179047f507360de7bdcc6f19690017824ff46635bf4e22d220",
+      "bytes": 1024
+    },
+    {
+      "path": "include/stemy/genres/hiphop/hiphop_chain.h",
+      "sha256": "94a1b99da19c4475615f584b58450cc651cebf3d170e2584c81f045a2ffc7bc2",
+      "bytes": 1591
+    },
+    {
+      "path": "include/stemy/genres/hiphop/hiphop_parameters.h",
+      "sha256": "3e089227123839c753904ba46143a36afe6e6b8742fbd8cc9d4e24c8316d19e5",
+      "bytes": 6984
+    },
+    {
+      "path": "include/stemy/genres/trap/trap_adaptive_engine.h",
+      "sha256": "6b51ba1d00711399f71d680e8cb1540958a6f879fc9f82e16737f22b0863f5f6",
+      "bytes": 874
+    },
+    {
+      "path": "include/stemy/genres/trap/trap_adaptive_lowend.h",
+      "sha256": "4a393c6033c3789a73c2f11492305286b011003bf7902ab09e873c60fb378c7d",
+      "bytes": 867
+    },
+    {
+      "path": "include/stemy/genres/trap/trap_band_filter.h",
+      "sha256": "f3a71fae2922c3c4d29c6963136d77ca5ec1776e63c290cb814c3d107cd0614b",
+      "bytes": 2062
+    },
+    {
+      "path": "include/stemy/genres/trap/trap_chain.h",
+      "sha256": "3dffd9113bec7157ef5ab400774ed04580893b5382870aaf48b6065914794390",
+      "bytes": 1725
+    },
+    {
+      "path": "include/stemy/genres/trap/trap_classifier.h",
+      "sha256": "8680d9e087ee3c629a8d1449e3cee0e5f82acd93423748e7e2fbec1d212bc35d",
+      "bytes": 1349
+    },
+    {
+      "path": "include/stemy/genres/trap/trap_decision.h",
+      "sha256": "7e123a9b31d14e319c09b42b3e80fbd0721e938419553c4f29ddcd4773151f58",
+      "bytes": 2329
+    },
+    {
+      "path": "include/stemy/genres/trap/trap_dsp.h",
+      "sha256": "46b0cff6a949ed1af54f36ffc47982a48ae0e569d30301258b20a5f0843e990f",
+      "bytes": 10250
+    },
+    {
+      "path": "include/stemy/genres/trap/trap_gates.h",
+      "sha256": "ee4851a6e7ea709b8a9fb5bd716e7465bb087473ceb0eefa465143a265a3b28f",
+      "bytes": 2896
+    },
+    {
+      "path": "include/stemy/genres/trap/trap_mastering_engine.h",
+      "sha256": "7d03379e6be8a09c99e23b2cdce7ee7fec1ac670eaee065b4feb274a71197d67",
+      "bytes": 3123
+    },
+    {
+      "path": "include/stemy/genres/trap/trap_metrics.h",
+      "sha256": "22ae012ec83e933e74bdf859399aaf8eb8241e20bf24f86aad6469d8390698c8",
+      "bytes": 6052
+    },
+    {
+      "path": "include/stemy/genres/trap/trap_parameters.h",
+      "sha256": "8ee9200a140e9d963b0f66cb29205c8a9d26c8fdc814054e4d889c90577e7297",
+      "bytes": 12625
+    },
+    {
+      "path": "include/stemy/mastering/clean_loudness_refinement.h",
+      "sha256": "e68b0109ec0aea52d07533e8cf515ad5d0d79ac8a8657be5fe6097556102bf02",
+      "bytes": 1498
+    },
+    {
+      "path": "include/stemy/mastering/mastering_engine.h",
+      "sha256": "db37b73bee6cc74b8a57949c899b3b5c705752935799fdea6be3655f59e4191e",
+      "bytes": 1389
+    },
+    {
+      "path": "src/adaptive/adaptive_engine.cpp",
+      "sha256": "605422b7ac805e83d4fb1d50e55e3957dfde190a1117a3aa396ef281f6d87f0e",
+      "bytes": 30937
+    },
+    {
+      "path": "src/analysis/analysis_pipeline.cpp",
+      "sha256": "8af83f4673f68dc95533dc7d301b60f99d6604866eb4fc020f94b5dd7bf2de2a",
+      "bytes": 1437
+    },
+    {
+      "path": "src/analysis/dynamics_analyzer.cpp",
+      "sha256": "af26a663b26210a8529fabb46f198470803f6b1bf4520990a8944bb0d21df9fe",
+      "bytes": 1255
+    },
+    {
+      "path": "src/analysis/loudness_analyzer.cpp",
+      "sha256": "94c807c2982a24a12ce68b96e11bf72cdfa8364a7e21c1d0d282ea70384e7574",
+      "bytes": 5666
+    },
+    {
+      "path": "src/analysis/peak_analyzer.cpp",
+      "sha256": "97c3fc4ce528275f0172f16f1be427aed0a0cb800dc547c1d285ab2447d78c48",
+      "bytes": 1427
+    },
+    {
+      "path": "src/analysis/spectral_analyzer.cpp",
+      "sha256": "a21ab288abcac702e68c20bcfcc9a552be52c6b7854266082903f2131561d856",
+      "bytes": 3502
+    },
+    {
+      "path": "src/analysis/stereo_analyzer.cpp",
+      "sha256": "50449ff48252ae35b87ddcdd8221e422a92469986332b31c3b2c6dbd6097d04a",
+      "bytes": 3332
+    },
+    {
+      "path": "src/analysis/true_peak_analyzer.cpp",
+      "sha256": "b7814e91210be4471f4a8fb31731c6db6f5826bd9152e9ed757675bf0758ee88",
+      "bytes": 977
+    },
+    {
+      "path": "src/analysis/true_peak_measure.cpp",
+      "sha256": "2c8bfce093788caf9ff61da27521cbe95a0e0d1c4f8042cab894463e9d8301f7",
+      "bytes": 6273
+    },
+    {
+      "path": "src/audio/audio_buffer.cpp",
+      "sha256": "35c4908e958b6d090d56f43c17ca6af6a5b339f4dd0404c7179d73b0f8f27519",
+      "bytes": 1340
+    },
+    {
+      "path": "src/audio/wav_io.cpp",
+      "sha256": "1e8d454aed4ea474f961a9776c2d6e4e45b5ff4e1c9a25a36ea0ce4e7f828bcc",
+      "bytes": 5936
+    },
+    {
+      "path": "src/config/config_loader.cpp",
+      "sha256": "25e4d5e1545627e93e4f35aed2aa8d04bfc685f5601c546aad822e69fd795b98",
+      "bytes": 8071
+    },
+    {
+      "path": "src/config/trap_config_loader.cpp",
+      "sha256": "dd3ec2724a26b1f328289c0eee32b00d2c75ac9c361756554131b7d55fef1ba6",
+      "bytes": 7941
+    },
+    {
+      "path": "src/dsp/audio_safety.cpp",
+      "sha256": "71411f59d092bfb11b2ead665315a48cc980107b0faf3cb89e16d837a05f42c7",
+      "bytes": 2556
+    },
+    {
+      "path": "src/dsp/biquad.cpp",
+      "sha256": "2e57d5f442d75f7dc7a89ca56fc60db90c4659b6f92d00c1500c1479425abecd",
+      "bytes": 3424
+    },
+    {
+      "path": "src/dsp/compressor.cpp",
+      "sha256": "6daa6dafaea072bee71791464dcec7683d824d740f9efc95c4ed366409a5758f",
+      "bytes": 2233
+    },
+    {
+      "path": "src/dsp/eq.cpp",
+      "sha256": "cf43b5fe1205c042e10ac1780a14d3dc7d47468726ac9d87ec48fb886638535b",
+      "bytes": 2660
+    },
+    {
+      "path": "src/dsp/gain_stage.cpp",
+      "sha256": "b257e820b11dd2c9a9faaf446504386dba28b3c1a4ac7f89d45da842d6a88fbe",
+      "bytes": 804
+    },
+    {
+      "path": "src/dsp/limiter.cpp",
+      "sha256": "15da537608f3b989ad8649d1608df07a66ec174497651c28a1e1993e110723df",
+      "bytes": 6173
+    },
+    {
+      "path": "src/dsp/low_end_control.cpp",
+      "sha256": "19cc2c53028b53555e5ab6df45ca58bf8f64d7e5525999a5f4e38712424d96d4",
+      "bytes": 2807
+    },
+    {
+      "path": "src/dsp/saturation.cpp",
+      "sha256": "06befebc60d4fafdce5d2c3c1e97dbc37b7b95b4c23f29e3017515112116ff80",
+      "bytes": 3726
+    },
+    {
+      "path": "src/dsp/soft_peak_rounder.cpp",
+      "sha256": "0d41212b67b91d2d4697f80ae51a1a608fd291f045644c7a1cdedf9baf7bee10",
+      "bytes": 3512
+    },
+    {
+      "path": "src/dsp/stereo_processor.cpp",
+      "sha256": "3687f3dc8ef4dbc91f102d7cfa0b454f5d43168357af419acb8bf69049d00ee2",
+      "bytes": 2006
+    },
+    {
+      "path": "src/dsp/transient_controller.cpp",
+      "sha256": "3a89466e3d6da4974c1bdb3f15e7592624b853835185fca5df2cb514308d0574",
+      "bytes": 3569
+    },
+    {
+      "path": "src/dsp/true_peak_safety.cpp",
+      "sha256": "88c5d1b94a685338602ccf22efab0a20bd24408fe085347a2976a317ab12c244",
+      "bytes": 2002
+    },
+    {
+      "path": "src/fft/pffft_fft.cpp",
+      "sha256": "bd53a327f33a595367fb5e82878d4ccc9f8258b0ae24033c8a813671a7ea20ad",
+      "bytes": 2025
+    },
+    {
+      "path": "src/genres/hiphop/hiphop_chain.cpp",
+      "sha256": "be429cfa6ec2514c8b4b1c40ee23ca0f26b85e245378e86b94f95a6b0a3f6b63",
+      "bytes": 6058
+    },
+    {
+      "path": "src/genres/hiphop/hiphop_parameters.cpp",
+      "sha256": "e9f3d156f9c3d0a160245f2c783b31a5e066ca1744bd2d2c764f339d03954d88",
+      "bytes": 7017
+    },
+    {
+      "path": "src/genres/trap/trap_adaptive_engine.cpp",
+      "sha256": "aefa6e21c96dfab92d1147c11ab7cb80ee61b3328bb3982147710c21fbd89bc3",
+      "bytes": 15808
+    },
+    {
+      "path": "src/genres/trap/trap_adaptive_lowend.cpp",
+      "sha256": "652f5feac00dc3f03b59f61637abc07a10a8a1f90cc2308a50adf499b89b70a6",
+      "bytes": 4327
+    },
+    {
+      "path": "src/genres/trap/trap_chain.cpp",
+      "sha256": "e66833a5ef472e697159f86b938dc4f02db1f33c4071eb344d4ea44bbd06c008",
+      "bytes": 5486
+    },
+    {
+      "path": "src/genres/trap/trap_classifier.cpp",
+      "sha256": "b786235dd7e25871c05ccc3b9e3a1cb707fd6c2b268c362b34151c0571ae157c",
+      "bytes": 5098
+    },
+    {
+      "path": "src/genres/trap/trap_dsp.cpp",
+      "sha256": "cd4971b0234c55db7b9e692fac179c090028236d922160c3326280f6e2257734",
+      "bytes": 30869
+    },
+    {
+      "path": "src/genres/trap/trap_gates.cpp",
+      "sha256": "ad3d6194a254f4050dd1a0de06254abc2b2b37d39cad59ea4c98f729b2b3aa03",
+      "bytes": 14362
+    },
+    {
+      "path": "src/genres/trap/trap_mastering_engine.cpp",
+      "sha256": "d08057dc9050f4bda52c2233d8bf6a85d6f0c7a445306d8da7a0da0ea869899d",
+      "bytes": 21254
+    },
+    {
+      "path": "src/genres/trap/trap_metrics.cpp",
+      "sha256": "bc31eccc97e42e95f9705e89cf7cd03a2e679e0e673e95bd1fc89bfae56346c4",
+      "bytes": 24772
+    },
+    {
+      "path": "src/genres/trap/trap_parameters.cpp",
+      "sha256": "f6df7bb69dfe9b45c0a96dc1391fd6f3f08113d16c6db8ec72867ec568edb4e8",
+      "bytes": 8578
+    },
+    {
+      "path": "src/mastering/clean_loudness_refinement.cpp",
+      "sha256": "c9ff47724021f76d432dce7c65f25d4993fa38466a82add2dbfd3412711a055e",
+      "bytes": 3442
+    },
+    {
+      "path": "src/mastering/mastering_engine.cpp",
+      "sha256": "b9610b4384a6cc0e071a9543f25e566af0da6d064775df359cc0c0256cef34c8",
+      "bytes": 11017
+    },
+    {
+      "path": "tests/CMakeLists.txt",
+      "sha256": "925ebf83e71f1c66224d90ac13fec100dc197c15a7f7eff3040613861d43c036",
+      "bytes": 1947
+    },
+    {
+      "path": "tests/adaptive/adaptive_test.cpp",
+      "sha256": "503eb27038a6a287697392cebb25acf730b357337bc731f9474d54207c5b9fea",
+      "bytes": 2401
+    },
+    {
+      "path": "tests/adaptive/m2_adaptive_test.cpp",
+      "sha256": "bbd57a6681cbf191bed588788944d9e92362a55cfcafa574410d7468f7814795",
+      "bytes": 11118
+    },
+    {
+      "path": "tests/analysis/analyzers_test.cpp",
+      "sha256": "a59fbcbbd55e5f14b19b5deea9d7adb6aacd5a741505a5be1c7fd4fcf887888e",
+      "bytes": 1885
+    },
+    {
+      "path": "tests/analysis/stereo_analyzer_test.cpp",
+      "sha256": "9f752f5a5e488820f53aead37d53aa5e13b2d881687c48d945e5f868f81632b7",
+      "bytes": 1089
+    },
+    {
+      "path": "tests/analysis/true_peak_measure_test.cpp",
+      "sha256": "9f8059da5fe63a52d11d4a970bf86da0c37cc1b915871d1c29284938f29381f9",
+      "bytes": 4745
+    },
+    {
+      "path": "tests/audio/audio_buffer_test.cpp",
+      "sha256": "b361caa4e9d9dcd98714db4a5c3a2ba6900ece595dc5daf1217710912043d2a9",
+      "bytes": 670
+    },
+    {
+      "path": "tests/audio/validation_test.cpp",
+      "sha256": "b263d49ff9be1b2ba41020e4c926de9d22346da0165dff6b363bc01c89165c26",
+      "bytes": 868
+    },
+    {
+      "path": "tests/dsp/channel_balance_test.cpp",
+      "sha256": "cfd2c04447bff7751aec45d7aa614249080f0f5c11e7f6e28a686c4fe4682bf8",
+      "bytes": 1464
+    },
+    {
+      "path": "tests/dsp/compressor_test.cpp",
+      "sha256": "5e3c71867c54c57c044f7e268690fec0aab9764323d3eca03744d8827767cbbd",
+      "bytes": 1241
+    },
+    {
+      "path": "tests/dsp/eq_test.cpp",
+      "sha256": "4fca43256f66c92847a5cb3fec063adf8136e92069501a3a35c1233382b281bb",
+      "bytes": 659
+    },
+    {
+      "path": "tests/dsp/limiter_test.cpp",
+      "sha256": "2bfe9aa43382577f305b4edba880b1dd8515c1b94a7f7af58ce3cd1066a0702b",
+      "bytes": 6758
+    },
+    {
+      "path": "tests/dsp/mono_compat_test.cpp",
+      "sha256": "9a8f9c7c4221238193173ab51c82f79b37428e4cfb54f059b0b4c1e093506583",
+      "bytes": 743
+    },
+    {
+      "path": "tests/dsp/saturation_test.cpp",
+      "sha256": "c8dfc9a2a3d569a55189834c3b4db51a25f9cb140494cfe4ebc5244a3ddfe5d0",
+      "bytes": 835
+    },
+    {
+      "path": "tests/dsp/stereo_test.cpp",
+      "sha256": "8ec9d9d26aa07c13834d4d4d07f49c9b2290ee8f574335b373e1571a784e92e1",
+      "bytes": 1723
+    },
+    {
+      "path": "tests/dsp/transient_test.cpp",
+      "sha256": "58d7c5598dc814d44d0377e2c11ab7a2c31d00228d9b886404a6741ebaadc98b",
+      "bytes": 1358
+    },
+    {
+      "path": "tests/dsp/true_peak_safety_test.cpp",
+      "sha256": "d96a79f95d848f3192cd8cf610b1507ce1702efd85eb2afe5ce8a52ac4e0f4c9",
+      "bytes": 1282
+    },
+    {
+      "path": "tests/e2e/e2e_test.cpp",
+      "sha256": "3aff0f2b84cfc3f20f21f1a3ccb9e0a9d8eaf4b9b92547dd028ee2a7d7d4d144",
+      "bytes": 1184
+    },
+    {
+      "path": "tests/genres/hiphop_chain_test.cpp",
+      "sha256": "66a616122a306b8bdfb320f71e686ce9249682aee92ea4d1904e2f6fa64e25aa",
+      "bytes": 2295
+    },
+    {
+      "path": "tests/genres/trap/trap_adaptive_lowend_test.cpp",
+      "sha256": "b0b0b1a7bc4afec829667b424e2b7587e1b7ed1a8846b51a68c833d0a6790d50",
+      "bytes": 7111
+    },
+    {
+      "path": "tests/genres/trap/trap_analysis_test.cpp",
+      "sha256": "b7bae7c4dd6f86f93886e5cec580b3466bab00961493c19ad8c1ecba971223fa",
+      "bytes": 26413
+    },
+    {
+      "path": "tests/genres/trap/trap_dsp_test.cpp",
+      "sha256": "67de39702a2428d882728dbfc1abb1a0dea0bd866275ba43bc023dd7037bfd3c",
+      "bytes": 20882
+    },
+    {
+      "path": "tests/genres/trap/trap_engine_test.cpp",
+      "sha256": "3338313ce0d2dc45f37def82b933a6ebe31a4485c52232df3635063ae3d172a0",
+      "bytes": 8044
+    },
+    {
+      "path": "tests/genres/trap/trap_p3_lowend_hardening_test.cpp",
+      "sha256": "8064ba91db7b76939d688fabc5c400d17fe3dfd96a88a4822dffc008d8375f99",
+      "bytes": 5437
+    },
+    {
+      "path": "tests/genres/trap/trap_parameters_test.cpp",
+      "sha256": "4b09f902d309873bcc54c8a727500a0765f9103ee8b661f0dd64cd675bd7c213",
+      "bytes": 3905
+    },
+    {
+      "path": "tests/genres/trap/trap_test_signals.h",
+      "sha256": "aeecf29783b544e6cd7078d1df246e2a0f6fc266530c89e4eba4d89fc2ab147c",
+      "bytes": 8416
+    },
+    {
+      "path": "tests/mastering/clean_loudness_test.cpp",
+      "sha256": "338acdc5ef1baa5df9561ca00022afb0756c7d5a477c6823da538933766c5679",
+      "bytes": 9761
+    },
+    {
+      "path": "tests/regression/determinism_test.cpp",
+      "sha256": "46d7ef16493d62d8b29bd0fa6e945892bd47453ee29cf64722276732e8d69edc",
+      "bytes": 1952
+    },
+    {
+      "path": "tests/regression/hiphop_v2_freeze_signal.h",
+      "sha256": "72589d22aadc49ebd428c7d23abe1b8ba7fe88c81e42876221d84090656401a7",
+      "bytes": 1312
+    },
+    {
+      "path": "tests/regression/hiphop_v2_freeze_test.cpp",
+      "sha256": "240b8e9b5a196ab2a4495572cbc3fac3c8cc34c7f4534c4da9adb9aab7207518",
+      "bytes": 2797
+    },
+    {
+      "path": "tests/test_main.cpp",
+      "sha256": "dbbcf07f39a02a3836a64cac597172de64a082c7fd43897e24e3e281709267f2",
+      "bytes": 55
+    },
+    {
+      "path": "tests/test_signals.h",
+      "sha256": "99043cf606b4674eed86d9a2c95eee04da94a7c2808bd6311dab9e8816ce7190",
+      "bytes": 2595
+    },
+    {
+      "path": "third_party/README.md",
+      "sha256": "30b7aca4b1324fb56edb19291cb7c5bab0b591dbc554797b954a91a08ff0dbc0",
+      "bytes": 421
+    },
+    {
+      "path": "third_party/dr_wav/dr_wav.h",
+      "sha256": "3e725a127589f681ac1ee270c9b09bcaccf0688f22115f14e8d111018c8c1573",
+      "bytes": 368774
+    },
+    {
+      "path": "third_party/googletest/CMakeLists.txt",
+      "sha256": "e9934d724b827530afbc2227a56e7459e608a49947ff0c4c802345eaa3ac7efb",
+      "bytes": 819
+    },
+    {
+      "path": "third_party/googletest/CONTRIBUTORS",
+      "sha256": "eca0c37e93d1d32201c1e38da0c470128efb9d977991535f8ff79127cb2c7a2a",
+      "bytes": 2261
+    },
+    {
+      "path": "third_party/googletest/LICENSE",
+      "sha256": "9702de7e4117a8e2b20dafab11ffda58c198aede066406496bef670d40a22138",
+      "bytes": 1475
+    },
+    {
+      "path": "third_party/googletest/googlemock/CMakeLists.txt",
+      "sha256": "4681e82176968f13310ec408401c3eb48f862268a9f2fc0e98cf6f183135475c",
+      "bytes": 7882
+    },
+    {
+      "path": "third_party/googletest/googlemock/README.md",
+      "sha256": "8f8223f5e8c92af9f5bab2af378d227c89867522e2896a7986a7b73aae73c3af",
+      "bytes": 1538
+    },
+    {
+      "path": "third_party/googletest/googlemock/cmake/gmock.pc.in",
+      "sha256": "2b868f0f34f26700bd038e76566377a6f53b574cd439f71edf58bc0ce9cc291d",
+      "bytes": 347
+    },
+    {
+      "path": "third_party/googletest/googlemock/cmake/gmock_main.pc.in",
+      "sha256": "618ab7f1042294f59209154513ff9b87c1fab895eda2a565a14ab4c4211ccc22",
+      "bytes": 354
+    },
+    {
+      "path": "third_party/googletest/googlemock/include/gmock/gmock-actions.h",
+      "sha256": "ba67150de5d135f1523787df5c43b56882c8505d80058d8e1ed975dbe380317b",
+      "bytes": 87946
+    },
+    {
+      "path": "third_party/googletest/googlemock/include/gmock/gmock-cardinalities.h",
+      "sha256": "a565787f3e15f81e1873d1ff9d97888ab1e37466165258cfffd6d4bafc086214",
+      "bytes": 6118
+    },
+    {
+      "path": "third_party/googletest/googlemock/include/gmock/gmock-function-mocker.h",
+      "sha256": "84a14b251a9257f24553e150075232668b7ff9b52076bda397e8b4035fce3036",
+      "bytes": 25756
+    },
+    {
+      "path": "third_party/googletest/googlemock/include/gmock/gmock-matchers.h",
+      "sha256": "25d165842439b11a6cdeebc18427964fffde97c69270708f33eb4c1774b3c4e4",
+      "bytes": 210247
+    },
+    {
+      "path": "third_party/googletest/googlemock/include/gmock/gmock-more-actions.h",
+      "sha256": "38ce5dd7d723f088bd07e08fe64cb251d69a1347d7627bf9650ecac41aff1969",
+      "bytes": 38344
+    },
+    {
+      "path": "third_party/googletest/googlemock/include/gmock/gmock-more-matchers.h",
+      "sha256": "b5dfa602f4f05a92000fffe06236cbbadb20bda8e1a4e55b1cddf27ba586232f",
+      "bytes": 4499
+    },
+    {
+      "path": "third_party/googletest/googlemock/include/gmock/gmock-nice-strict.h",
+      "sha256": "75324d2f796da7d611fb5d1da610c905f53e74247b02982ca63f5dcb91f4c33c",
+      "bytes": 10858
+    },
+    {
+      "path": "third_party/googletest/googlemock/include/gmock/gmock-spec-builders.h",
+      "sha256": "443dc5c5db218483514abcdbdb61c6d40cec81645d3d842fe23a1e7d6eeb8d8d",
+      "bytes": 82067
+    },
+    {
+      "path": "third_party/googletest/googlemock/include/gmock/gmock.h",
+      "sha256": "a4cce830e85ce888f41b098e1b32fda744b21adc97f7abb1eea2e072a261fbdf",
+      "bytes": 3723
+    },
+    {
+      "path": "third_party/googletest/googlemock/include/gmock/internal/custom/README.md",
+      "sha256": "1ecdc0c1b9a6b4ce7a9411dfb50c3b8aced2aa03d42e67ee0377a7a201d5ff64",
+      "bytes": 510
+    },
+    {
+      "path": "third_party/googletest/googlemock/include/gmock/internal/custom/gmock-generated-actions.h",
+      "sha256": "8efd16064b3e19d98726a15f8bc40daa593576e4a190b2e8b95a6fee7242c36f",
+      "bytes": 314
+    },
+    {
+      "path": "third_party/googletest/googlemock/include/gmock/internal/custom/gmock-matchers.h",
+      "sha256": "b6d245e95f0649a85aa7e29457f437da4c2f1fbadb0402cfc40f680159de510f",
+      "bytes": 1918
+    },
+    {
+      "path": "third_party/googletest/googlemock/include/gmock/internal/custom/gmock-port.h",
+      "sha256": "ee2cc87202e75759cfd98a5d657c69ee864e492a2c63584586938da81ab84995",
+      "bytes": 1953
+    },
+    {
+      "path": "third_party/googletest/googlemock/include/gmock/internal/gmock-internal-utils.h",
+      "sha256": "01ff320294320a50e834268aeaee161c15d6a9a92a0143033e3ccd494209765e",
+      "bytes": 19372
+    },
+    {
+      "path": "third_party/googletest/googlemock/include/gmock/internal/gmock-port.h",
+      "sha256": "36c98608b21019c3ef995a6be05d620c7f8e7ee593347f123a166aa0a375e9cf",
+      "bytes": 6070
+    },
+    {
+      "path": "third_party/googletest/googlemock/include/gmock/internal/gmock-pp.h",
+      "sha256": "5fcdad1707b172f8000d9f419f41d44318558600b00916785516eae49843bb4f",
+      "bytes": 13491
+    },
+    {
+      "path": "third_party/googletest/googlemock/src/gmock-all.cc",
+      "sha256": "166fc3f915d7abcb66f2b1d5cb31c13237838d3464d4de3015dcac00b9d354cd",
+      "bytes": 2107
+    },
+    {
+      "path": "third_party/googletest/googlemock/src/gmock-cardinalities.cc",
+      "sha256": "3affa4115b7467dbe92c286399953cb39f6374d63ad7cbaa294983fa2f19a80e",
+      "bytes": 5330
+    },
+    {
+      "path": "third_party/googletest/googlemock/src/gmock-internal-utils.cc",
+      "sha256": "890d63bfa3d040d6afc27d9077de59cef817a7528a600210861b55ad1a0f255c",
+      "bytes": 9428
+    },
+    {
+      "path": "third_party/googletest/googlemock/src/gmock-matchers.cc",
+      "sha256": "5e621fa29f665d297049379c38bdf743a3f300435bb0badeb3f85325c8d3e488",
+      "bytes": 18555
+    },
+    {
+      "path": "third_party/googletest/googlemock/src/gmock-spec-builders.cc",
+      "sha256": "428a1027d820bf47f803e5d89f88802b8886f28a48142fb7ccd178cfe1e95250",
+      "bytes": 29334
+    },
+    {
+      "path": "third_party/googletest/googlemock/src/gmock.cc",
+      "sha256": "1376daf6387eac94b5afaf2dfbf2e3aac098b5f97985f3f5660ab3f7d4948452",
+      "bytes": 8547
+    },
+    {
+      "path": "third_party/googletest/googlemock/src/gmock_main.cc",
+      "sha256": "6c6f3fe5baaf769d384503793c3f44a59e1796bafe58f1eb37012944eb75bc18",
+      "bytes": 3092
+    },
+    {
+      "path": "third_party/googletest/googletest/CMakeLists.txt",
+      "sha256": "c92217b7373c96b606d48bd551f73d17a2d0dcfc0857ac95870b9c1883495d28",
+      "bytes": 11960
+    },
+    {
+      "path": "third_party/googletest/googletest/README.md",
+      "sha256": "6b4725dcd73c4115b83ffd316a373004ce3fbb5e014413a7ea81ac981472ae2c",
+      "bytes": 8961
+    },
+    {
+      "path": "third_party/googletest/googletest/cmake/Config.cmake.in",
+      "sha256": "fe78381daf2fc2538fb4067880e6150957011f6fb90de5472c4b5bd79a51a7a0",
+      "bytes": 284
+    },
+    {
+      "path": "third_party/googletest/googletest/cmake/gtest.pc.in",
+      "sha256": "8ca81f72a08ac32ff60f47ffa9ae745c7c3ed5cbc3b39c6e02b35254ab13c8fb",
+      "bytes": 311
+    },
+    {
+      "path": "third_party/googletest/googletest/cmake/gtest_main.pc.in",
+      "sha256": "9daee2aac5ed3908062d36738298f272a457e913aa6ce29deea34352ff1b6462",
+      "bytes": 354
+    },
+    {
+      "path": "third_party/googletest/googletest/cmake/internal_utils.cmake",
+      "sha256": "99991e686350d9e9438f3a849d2fa9416aa238904b273d3a6dd603062ad16d29",
+      "bytes": 13882
+    },
+    {
+      "path": "third_party/googletest/googletest/cmake/libgtest.la.in",
+      "sha256": "c0c8c340bd113c0d2284c63c5b9243112bcfa2bc512af17fa1ae496b2999df27",
+      "bytes": 499
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/gtest-assertion-result.h",
+      "sha256": "d6562e22c316e831bfbc2cde3b158f06380a22e7e1c6c1e180689abee5c5b972",
+      "bytes": 8503
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/gtest-death-test.h",
+      "sha256": "8decbb86ebbfa142fd78a83cfbeb4c5e73e98179058ce70fcc279935c497429a",
+      "bytes": 14910
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/gtest-matchers.h",
+      "sha256": "d637dd188944433c62d96a062f9b1adab851574c537d7021270c7a52a2759a90",
+      "bytes": 33067
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/gtest-message.h",
+      "sha256": "f1c7bd4e0c02240e884deed25a2e0bfd04e5e0c3fd778a3b126cbb64531f65a7",
+      "bytes": 9203
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/gtest-param-test.h",
+      "sha256": "1adb46e17e47fc2f40dc5b8e9acec4f01efa389a19bbea25d32aea28b94e32e6",
+      "bytes": 24008
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/gtest-printers.h",
+      "sha256": "f3396ea55d577ee04f15a2b14b14b76edb8a84d385c831defd88cff8535bc273",
+      "bytes": 40511
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/gtest-spi.h",
+      "sha256": "fc0bbebaeb211b81a2ec3df388e5e5f25a7c22e90186839854d2e5b26ce226e6",
+      "bytes": 12843
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/gtest-test-part.h",
+      "sha256": "2279b9bfd08aff7c0f764a2716bde0d3a61dc12573687a2cff91256b17681bf0",
+      "bytes": 7164
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/gtest-typed-test.h",
+      "sha256": "d56313830bf30d6271d7c1f8ca57dc52d95a10b97e4ace6efa0f085ae519303a",
+      "bytes": 15889
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/gtest.h",
+      "sha256": "93da03ddf6d5b9bdf40ae4ded9939067c9ed0b6de93f787f7e8d187609b6b02d",
+      "bytes": 91459
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/gtest_pred_impl.h",
+      "sha256": "85e850e735a42ebb5f9a01a018708c1c0b9b7d83c94b14b7d5d29512c00b6ffd",
+      "bytes": 12783
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/gtest_prod.h",
+      "sha256": "3c6301ef533db8686e474dd5a0de4d98a31cbb630e2273f712472d1be25aa261",
+      "bytes": 2502
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/internal/custom/README.md",
+      "sha256": "608ec5ac574a6e64e4fc2f4bce2cfc7ff753a04d6822d6ff96e43fff51c6ccc1",
+      "bytes": 1269
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/internal/custom/gtest-port.h",
+      "sha256": "5e06747c9e8b86e9d841fabd61c2f045b2bb1133716f127be4a963ced1c44e01",
+      "bytes": 1873
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/internal/custom/gtest-printers.h",
+      "sha256": "b95afda2426e8c4f09c11d3296d522fb336b248c0da7e078388db4bb072c2166",
+      "bytes": 2094
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/internal/custom/gtest.h",
+      "sha256": "21d20a1c64ea38c20c4b12337c261a1a18989d2a30710a83dfb5cd9a3bb3c55e",
+      "bytes": 1858
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/internal/gtest-death-test-internal.h",
+      "sha256": "a70d1174ef668639c7af21764442f8e487b0fc70c237a70f90e3161a8e8262d6",
+      "bytes": 13929
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/internal/gtest-filepath.h",
+      "sha256": "544ce95d2e1e4b7ae17ee170f482aaa09e17d0056999c4ce7e7a6097c3a755cf",
+      "bytes": 10339
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/internal/gtest-internal.h",
+      "sha256": "a33806c8e6ca5eb6f839b8e015bdf8eae848641035f9499834f9d402b823d5fe",
+      "bytes": 63416
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/internal/gtest-param-util.h",
+      "sha256": "effa1b3e6a3554aae8fc82fbe88c1c3215f723bb3e2e444bf424f688c476a030",
+      "bytes": 38172
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/internal/gtest-port-arch.h",
+      "sha256": "37f6d5c70322ee5f4f84fafcb4e8e2f4bbf08a5afc64a6636cf6a9f45d442198",
+      "bytes": 4305
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/internal/gtest-port.h",
+      "sha256": "c22ef5c860dabc3e74225f3a54c2d7224375ad2dd2af619d3f8cbe7e917fc754",
+      "bytes": 90033
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/internal/gtest-string.h",
+      "sha256": "0cc08c746bceb2b101c61ffbc905c598eb62fee3c262c4585c21b10d8a3e6508",
+      "bytes": 7323
+    },
+    {
+      "path": "third_party/googletest/googletest/include/gtest/internal/gtest-type-util.h",
+      "sha256": "c1cf53463579025a7b25466e9680a778d74beff52d8a64b6e83fcb6dd99e4bb7",
+      "bytes": 7349
+    },
+    {
+      "path": "third_party/googletest/googletest/src/gtest-all.cc",
+      "sha256": "972d3016860f9aa6452e078cf77406290fb7003b66fd6c0744a030bd1c323606",
+      "bytes": 2201
+    },
+    {
+      "path": "third_party/googletest/googletest/src/gtest-assertion-result.cc",
+      "sha256": "dbd2235676dcc0ef6409108a4041e05442fc6895735a5561d71151e6a14296bb",
+      "bytes": 3009
+    },
+    {
+      "path": "third_party/googletest/googletest/src/gtest-death-test.cc",
+      "sha256": "4a0a2dad0efbb61c4f7686ccd326e19d6e5633c98202f6878fa2d18c52f3329a",
+      "bytes": 62742
+    },
+    {
+      "path": "third_party/googletest/googletest/src/gtest-filepath.cc",
+      "sha256": "8eec3fa2a0e6617106a8d9bfedf3209b0a8cad02e2a17e76196807290e940f8c",
+      "bytes": 15732
+    },
+    {
+      "path": "third_party/googletest/googletest/src/gtest-internal-inl.h",
+      "sha256": "fce60f191b52108b5851f6aec51a6f14001e1a79fd302d48c8fdbb842f8fef1a",
+      "bytes": 47929
+    },
+    {
+      "path": "third_party/googletest/googletest/src/gtest-matchers.cc",
+      "sha256": "e4ce9edf33493625353cc147a14caac14fdba7390d76166d101fa2fe9d16bbda",
+      "bytes": 3724
+    },
+    {
+      "path": "third_party/googletest/googletest/src/gtest-port.cc",
+      "sha256": "6e6c0346e833a254e52544728b40fd0cced0b36431e9eed8f5e477e6f5fe1a23",
+      "bytes": 47960
+    },
+    {
+      "path": "third_party/googletest/googletest/src/gtest-printers.cc",
+      "sha256": "bd14e45b5cb8df8be5944a0aaeb3739c533737a183ae4ed6627f5613eea1f6c9",
+      "bytes": 18551
+    },
+    {
+      "path": "third_party/googletest/googletest/src/gtest-test-part.cc",
+      "sha256": "b268314cbc718b485ff3e45fdeb5a1496bb8d87dadd5e824c558bf3b03e2dbf9",
+      "bytes": 4028
+    },
+    {
+      "path": "third_party/googletest/googletest/src/gtest-typed-test.cc",
+      "sha256": "b92e70b2d7ee3b86328162cbda269a28de4ce67f0e8d9beec5ec2c73a93ba006",
+      "bytes": 3823
+    },
+    {
+      "path": "third_party/googletest/googletest/src/gtest.cc",
+      "sha256": "53470c00499b943b4f5c3e7b581ffda9c76f828f485f33e17471aa08e8b296ac",
+      "bytes": 259551
+    },
+    {
+      "path": "third_party/googletest/googletest/src/gtest_main.cc",
+      "sha256": "3836c1ce7c4829c44a30f368d888ae3bed218437d61d102c50c0db4afca33b3f",
+      "bytes": 2430
+    },
+    {
+      "path": "third_party/nlohmann/json.hpp",
+      "sha256": "9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6",
+      "bytes": 919975
+    },
+    {
+      "path": "third_party/pffft/README.md",
+      "sha256": "a6dc8962357f6fec613f966252508014ba29ce8d6ae7bc32f5730b371bfe8174",
+      "bytes": 22901
+    },
+    {
+      "path": "third_party/pffft/pffft.c",
+      "sha256": "485f2c641b9bc9434720757307e825c2f694b682438da9052959ab1e445e1f16",
+      "bytes": 68201
+    },
+    {
+      "path": "third_party/pffft/pffft.h",
+      "sha256": "d6ac7f26f7c3f87ed2ad7f0264c09d72285526d937b4dccc5fc1c97645a0d55d",
+      "bytes": 6848
+    },
+    {
+      "path": "tools/stemy_analyze/CMakeLists.txt",
+      "sha256": "49fa612e2adc87daedf6074f1e41d06f6fba6070bed8d5e58a2aff2b15d6f2e6",
+      "bytes": 506
+    },
+    {
+      "path": "tools/stemy_analyze/main.cpp",
+      "sha256": "246ebb45de03e378e9349e722b79381ac7abf8e1780ede07c6fa5ade0b1d8f51",
+      "bytes": 4000
+    },
+    {
+      "path": "tools/stemy_export_review/CMakeLists.txt",
+      "sha256": "cdc106c52494774a1a7f8c0595086815dd19022f6e7505f94f04b47d71c23c35",
+      "bytes": 540
+    },
+    {
+      "path": "tools/stemy_export_review/main.cpp",
+      "sha256": "56ac2f7b23032de53417ebbaff3aff82ee2dce66d319db47e76f42a9ee1b9472",
+      "bytes": 1110
+    },
+    {
+      "path": "tools/stemy_master/CMakeLists.txt",
+      "sha256": "98f27a9f71e96acdecfedc420d83e213fe53c4bc0add0ee119cca74c44c60686",
+      "bytes": 500
+    },
+    {
+      "path": "tools/stemy_master/main.cpp",
+      "sha256": "bdbdd02c521a984330fde950b24e30ce2beb618a960298a3c7295d02ca300ea3",
+      "bytes": 12693
+    },
+    {
+      "path": "tools/stemy_stage_audit/CMakeLists.txt",
+      "sha256": "b25d709172cea5aa1e8c9baec27ad3a1ab08e63ab7e2bac3d812b72392bf78e6",
+      "bytes": 530
+    },
+    {
+      "path": "tools/stemy_stage_audit/main.cpp",
+      "sha256": "43af2e63965962c506a2c9377a48cd75806718f27ad6b198c52e5494f21e5b1d",
+      "bytes": 11121
+    },
+    {
+      "path": "tools/stemy_trap_master/CMakeLists.txt",
+      "sha256": "4a29ccb2b55a85b33de66dab50ab6a642c16a565e1ee7d9f660e3eff01bfa2ba",
+      "bytes": 530
+    },
+    {
+      "path": "tools/stemy_trap_master/main.cpp",
+      "sha256": "dadbac877aa586da324014a7efac9fada5de6ac0642bce0c35980a655266a2e9",
+      "bytes": 22376
+    }
+  ]
+}

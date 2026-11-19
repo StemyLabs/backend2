@@ -1,0 +1,30 @@
+# Build
+build/
+cmake-build-*/
+out/
+.conda-env/
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+CTestTestfile.cmake
+cmake_install.cmake
+compile_commands.json
+.cache/
+
+# Audio / Test renders
+*.wav
+*.mp3
+*.flac

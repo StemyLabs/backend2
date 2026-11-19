@@ -749,6 +749,39 @@ def _get_boombap_bin() -> Path | None:
     return None
 
 
+def _get_trap_master_bin() -> Path | None:
+    """Locate Ahmad's stemy_trap_master binary (Trap Phase 3C C1)."""
+    env_bin = os.environ.get("STEMY_TRAP_BIN")
+    if env_bin and Path(env_bin).exists():
+        return Path(env_bin)
+
+    base = Path(__file__).resolve().parent.parent / "trap" / "build" / "tools" / "stemy_trap_master"
+    candidates = [
+        base / "Release" / "stemy_trap_master.exe",
+        base / "Debug" / "stemy_trap_master.exe",
+        base / "stemy_trap_master.exe",
+        base / "stemy_trap_master",
+    ]
+    for c in candidates:
+        if c.exists():
+            return c
+    return None
+
+
+def _get_trap_c1_config() -> Path | None:
+    """Locate the approved Trap C1 config (C1_floor-0.5.json / final_approved_C1_floor-0.5.json)."""
+    env_cfg = os.environ.get("STEMY_TRAP_CONFIG")
+    if env_cfg and Path(env_cfg).exists():
+        return Path(env_cfg)
+
+    base = Path(__file__).resolve().parent.parent / "trap" / "config" / "trap"
+    for name in ("final_approved_C1_floor-0.5.json", "C1_floor-0.5.json"):
+        cfg = base / name
+        if cfg.exists():
+            return cfg
+    return None
+
+
 def _export_pcm24_soundfile(src_path: Path, dst_path: Path) -> None:
     data, sr = sf.read(str(src_path), dtype="float32", always_2d=True)
     sf.write(str(dst_path), data, sr, format="WAV", subtype="PCM_24")
@@ -1016,6 +1049,133 @@ def master_boombap_cpp(
             safe_unlink(preconditioned_path)
 
 
+def master_trap_cpp(
+    input_path: Path | str,
+    output_path: Path | str,
+    *,
+    metadata: dict | None = None,
+    artwork_bytes: bytes | None = None,
+) -> dict:
+    """
+    Master using Ahmad's Trap C++ engine (Phase 3C C1 — stemy_trap_master).
+    Engine performs automatic gain/clip search; output LUFS varies per track.
+    Approved config: C1_floor-0.5.json (trap-p3c-C1).
+    """
+    exe = _get_trap_master_bin()
+    cfg = _get_trap_c1_config()
+    exp_exe = _get_stemy_export_bin()
+
+    if not exe:
+        raise RuntimeError(
+            "STEMY Trap C++ engine (stemy_trap_master) executable is missing. "
+            "Build it on the server: cd trap/build && cmake --build . --target stemy_trap_master"
+        )
+    if not cfg:
+        raise RuntimeError(
+            "STEMY Trap approved config (C1_floor-0.5.json) is missing at trap/config/trap/."
+        )
+
+    input_path = Path(input_path)
+    output_path = Path(output_path)
+    preconditioned_path, is_tmp_input = _ensure_cpp_compliant_input(input_path)
+
+    float_output_path = temp_path("_trap_float.wav")
+    report_json_path = temp_path("_trap_report.json")
+
+    cmd = [
+        str(exe),
+        str(preconditioned_path),
+        str(float_output_path),
+        "--config",
+        str(cfg),
+        "--report-json",
+        str(report_json_path),
+    ]
+
+    log.info("Executing STEMY Trap C++ engine (trap-p3c-C1): %s", " ".join(str(x) for x in cmd))
+    t0 = time.perf_counter()
+    res = subprocess.run(cmd, capture_output=True, text=True)
+
+    try:
+        if res.returncode != 0:
+            log.error(
+                "STEMY Trap C++ engine error (exit code %d): %s",
+                res.returncode,
+                res.stderr or res.stdout,
+            )
+            raise RuntimeError(f"Trap C++ mastering engine failed: {res.stderr or res.stdout}")
+
+        if not float_output_path.exists() or float_output_path.stat().st_size < 44:
+            raise RuntimeError("STEMY Trap C++ engine completed without generating output WAV.")
+
+        # Read report for output metrics if available
+        final_lufs = None
+        final_tp = None
+
+        if report_json_path.exists():
+            try:
+                with open(report_json_path, "r", encoding="utf-8") as f:
+                    report = json.load(f)
+                out_metrics = report.get("output_metrics", {})
+                if "lufs_i" in out_metrics:
+                    final_lufs = float(out_metrics["lufs_i"])
+                if "true_peak_dbtp" in out_metrics:
+                    final_tp = float(out_metrics["true_peak_dbtp"])
+            except Exception as exc:
+                log.warning("Could not parse Trap C++ report JSON: %s", exc)
+
+        # Export 32-bit float master WAV to official 24-bit PCM WAV (with TPDF dither if stemy_export_review exists)
+        if exp_exe and exp_exe.exists():
+            log.info("Exporting to 24-bit PCM WAV via stemy_export_review...")
+            exp_res = subprocess.run([str(exp_exe), str(float_output_path), str(output_path)], capture_output=True, text=True)
+            if exp_res.returncode != 0:
+                log.warning("stemy_export_review failed (%s), writing 24-bit PCM via soundfile fallback...", exp_res.stderr or exp_res.stdout)
+                _export_pcm24_soundfile(float_output_path, output_path)
+        else:
+            _export_pcm24_soundfile(float_output_path, output_path)
+
+        # Measure audio output metrics directly from the final 24-bit file
+        audio, sr = sf.read(str(output_path), dtype="float32", always_2d=True)
+        measured_lufs = _lufs(audio, sr)
+        measured_tp = _true_peak_db(audio)
+        final_dr = _dynamic_range(audio)
+        duration = float(len(audio)) / float(sr)
+        del audio
+
+        # If report didn't provide metrics, use the measured values
+        if final_lufs is None:
+            final_lufs = measured_lufs
+        if final_tp is None:
+            final_tp = measured_tp
+
+        if metadata or artwork_bytes:
+            _embed_riff_metadata_file(output_path, metadata, artwork_bytes)
+
+        elapsed = time.perf_counter() - t0
+        log.info(
+            "STEMY Trap C++ Master complete — %.1fs LUFS=%.1f dBTP=%.2f DR=%.1f (trap-p3c-C1, ceiling -1.0 dBTP)",
+            elapsed,
+            final_lufs,
+            final_tp,
+            final_dr,
+        )
+
+        return {
+            "lufs": round(float(final_lufs), 1),
+            "dbtp": round(float(final_tp), 2),
+            "dr": round(float(final_dr), 1),
+            "duration": round(float(duration), 2),
+            "genre": "trap",
+            "target_tp_db": -1.0,
+            "engine": "ahmad_trap_cpp_p3c_c1",
+        }
+    finally:
+        safe_unlink(report_json_path)
+        safe_unlink(float_output_path)
+        if is_tmp_input:
+            safe_unlink(preconditioned_path)
+
+
 # ─────────────────────────── public API ─────────────────────────────────────
 
 def master_audio_file(
@@ -1064,6 +1224,21 @@ def master_audio_file(
                 )
             except Exception as exc:
                 log.warning("C++ Boom Bap engine failed (%s), falling back to Python DSP...", exc)
+
+    if genre and genre.strip().lower() in ("trap",):
+        exe = _get_trap_master_bin()
+        cfg = _get_trap_c1_config()
+        if exe and cfg:
+            log.info("Using STEMY Trap C++ Engine (Ahmad Phase 3C C1)...")
+            try:
+                return master_trap_cpp(
+                    input_path,
+                    output_path,
+                    metadata=metadata,
+                    artwork_bytes=artwork_bytes,
+                )
+            except Exception as exc:
+                log.warning("C++ Trap engine failed (%s), falling back to Python DSP...", exc)
 
     if not PEDALBOARD_AVAILABLE:
         raise RuntimeError(

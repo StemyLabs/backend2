@@ -1,0 +1,21 @@
+{
+  "genre_id": "trap",
+  "version": "trap-dev-p2",
+  "comment": "DEVELOPMENT ONLY - Phase 2 architecture validation. Not a production operating point; values equal the TrapParameters C++ defaults and are untuned.",
+  "stages": {
+    "subsonic_hpf": true,
+    "dyn808": true,
+    "harmonics808": true,
+    "glue": true,
+    "transient_restore": true,
+    "vocal_presence": true,
+    "air_shelf": true,
+    "mid_saturation": true,
+    "clipper": true
+  },
+  "parameters": {
+    "tp_ceiling_dbtp": -1.0,
+    "search_floor_lufs": -11.0,
+    "search_ceiling_lufs": -6.5
+  }
+}

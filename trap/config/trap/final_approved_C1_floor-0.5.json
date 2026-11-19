@@ -1,0 +1,1 @@
+{"genre_id":"trap","version":"trap-p3c-C1","comment":"EXPERIMENT: B + density floor 0.5 dB lower (abs 5.5->5.0, max drop 3.5->4.0); punch/transient/PSR/TP gates unchanged","stages":{"clip_true_peak_aware":true},"parameters":{"limiter_release_open_ms":150.0,"gate_crest400_p10_floor_db":5.0,"gate_crest400_p10_max_drop_db":4.0}}
