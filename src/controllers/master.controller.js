@@ -135,23 +135,29 @@ const getDownloadFilename = (master, ext, requestedFilename = null) => {
     }
   }
 
+  const chainMap = {
+    boombap: "Boom Bap",
+    hiphop: "Hip-Hop",
+    trap: "Trap",
+    rnb: "R&B",
+  };
+  const rawPreset = String(master?.preset || meta?.style || meta?.preset || meta?.genre || "hiphop").toLowerCase();
+  const chainName = chainMap[rawPreset] || (rawPreset.charAt(0).toUpperCase() + rawPreset.slice(1));
+
   const metaTitle =
     meta && typeof meta === "object" && meta.title
       ? String(meta.title).trim()
       : "";
 
-  if (metaTitle) {
-    const sanitized = metaTitle
-      .replace(/[/\\?%*:|"<>]/g, "")
-      .trim()
-      .replace(/[. ]+$/, "");
-    if (sanitized) {
-      return `${sanitized}.${ext}`;
-    }
-  }
+  const titleBase = metaTitle
+    ? metaTitle.replace(/[/\\?%*:|"<>]/g, "").trim().replace(/[. ]+$/, "")
+    : (master?.sourceName?.replace(/\.[^.]+$/, "") || "Track");
 
-  const base = master?.sourceName?.replace(/\.[^.]+$/, "") || "track";
-  return `mastered-${base}.${ext}`;
+  const finalBase = titleBase.toLowerCase().includes("master")
+    ? titleBase
+    : `${titleBase} – ${chainName} Master`;
+
+  return `${finalBase}.${ext}`;
 };
 
 const formatContentDisposition = (filename) => {
