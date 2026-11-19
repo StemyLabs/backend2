@@ -309,6 +309,28 @@ export const createPortalSession = async (req, res) => {
 
 export const getCurrentSubscription = async (req, res) => {
   let current = await getLatestSubscription(req.userId);
+
+  // Compute masters used in current billing period
+  let mastersUsed = 0;
+  try {
+    let periodStart = new Date();
+    if (current?.currentPeriodEnd) {
+      periodStart = new Date(current.currentPeriodEnd);
+      periodStart.setMonth(periodStart.getMonth() - 1);
+    } else {
+      periodStart.setDate(periodStart.getDate() - 30);
+    }
+    mastersUsed = await prisma.master.count({
+      where: {
+        userId: req.userId,
+        status: "COMPLETE",
+        createdAt: { gte: periodStart },
+      },
+    });
+  } catch (countErr) {
+    console.warn("[SUBSCRIPTION] mastersUsed count error:", countErr.message);
+  }
+
   if (!current?.stripeCustomerId || !stripe) {
     const periodEnd = current?.currentPeriodEnd || null;
     return res.json({
@@ -316,6 +338,7 @@ export const getCurrentSubscription = async (req, res) => {
         ? {
             ...current,
             nextBillingDate: periodEnd ? periodEnd.toISOString() : null,
+            mastersUsed,
           }
         : null,
       invoices: [],
@@ -388,6 +411,10 @@ export const getCurrentSubscription = async (req, res) => {
     periodStart: invoice.period_start,
     periodEnd: invoice.period_end,
   }));
+
+  if (current) {
+    current.mastersUsed = mastersUsed;
+  }
 
   return res.json({ subscription: current, invoices: formattedInvoices });
 };
