@@ -38,6 +38,8 @@ const allowedOriginsSet = new Set([
 
   // Production frontend
   "https://stemy.vercel.app",
+  "https://getstemy.com",
+  "https://www.getstemy.com",
 ]);
 
 // Also allow whatever FRONTEND_URL is configured
