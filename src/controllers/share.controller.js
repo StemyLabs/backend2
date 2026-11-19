@@ -48,7 +48,7 @@ export const getMasterDetailsForShare = async (req, res) => {
 // 1. Create or update Share Page for a finished master (Owner only)
 export const createOrUpdateSharePage = async (req, res) => {
   try {
-    const { masterId, artist, title, caption, artworkUrl, allowDownload } = req.body;
+    const { masterId, artist, title, caption, artworkUrl, allowDownload, sponsorEnabled } = req.body;
 
     if (!masterId) {
       return res.status(400).json({ message: "masterId is required" });
@@ -96,6 +96,7 @@ export const createOrUpdateSharePage = async (req, res) => {
       duration: master.duration || 180,
       isPublic: existingPage.isPublic !== undefined ? existingPage.isPublic : true,
       allowDownload: allowDownload !== undefined ? !!allowDownload : !!existingPage.allowDownload,
+      sponsorEnabled: sponsorEnabled !== undefined ? !!sponsorEnabled : !!existingPage.sponsorEnabled,
       likesCount: existingPage.likesCount || 0,
       dislikesCount: existingPage.dislikesCount || 0,
       sharesCount: existingPage.sharesCount || 0,
@@ -217,7 +218,7 @@ export const getSharePage = async (req, res) => {
 export const updateSharePageSettings = async (req, res) => {
   try {
     const { id } = req.params;
-    const { isPublic, allowDownload, caption, artist, title } = req.body;
+    const { isPublic, allowDownload, caption, artist, title, sponsorEnabled } = req.body;
 
     let master = await prisma.master.findUnique({
       where: { id },
@@ -253,6 +254,7 @@ export const updateSharePageSettings = async (req, res) => {
       ...currentMeta.sharePage,
       ...(isPublic !== undefined && { isPublic: !!isPublic }),
       ...(allowDownload !== undefined && { allowDownload: !!allowDownload }),
+      ...(sponsorEnabled !== undefined && { sponsorEnabled: !!sponsorEnabled }),
       ...(caption !== undefined && { caption: String(caption).trim() }),
       ...(artist !== undefined && { artist: String(artist).trim() }),
       ...(title !== undefined && { title: String(title).trim() }),
