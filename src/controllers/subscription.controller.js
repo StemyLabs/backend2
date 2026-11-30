@@ -5,7 +5,7 @@ import { syncRetentionFromSubscriptionUpdate } from "../services/retention.servi
 
 const planMeta = {
   basic: { plan: "BASIC", priceId: env.STRIPE_BASIC_PRICE_ID, tier: "BASIC" },
-  plus: { plan: "PRO", priceId: env.STRIPE_PLUS_PRICE_ID || env.STRIPE_PRO_PRICE_ID, tier: "PLUS" },
+  plus: { plan: "PLUS", priceId: env.STRIPE_PLUS_PRICE_ID, tier: "PLUS" },
   pro: { plan: "PRO", priceId: env.STRIPE_PRO_PRICE_ID, tier: "PRO" },
 };
 const updatableStatuses = new Set(["ACTIVE", "TRIALING", "PAST_DUE"]);
@@ -125,7 +125,7 @@ export const createCheckoutSession = async (req, res) => {
       return res.status(400).json({ message: "Invalid plan or price id missing" });
     }
     const planKey = String(plan || "").toLowerCase();
-    const envName = planKey === "basic" ? "STRIPE_BASIC_PRICE_ID" : (planKey === "plus" ? "STRIPE_PLUS_PRICE_ID or STRIPE_PRO_PRICE_ID" : "STRIPE_PRO_PRICE_ID");
+    const envName = planKey === "basic" ? "STRIPE_BASIC_PRICE_ID" : (planKey === "plus" ? "STRIPE_PLUS_PRICE_ID" : "STRIPE_PRO_PRICE_ID");
     const priceFormatErr = stripePriceIdError(selected.priceId, envName);
     if (priceFormatErr) {
       return res.status(400).json({ message: priceFormatErr });

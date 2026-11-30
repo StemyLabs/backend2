@@ -16,10 +16,12 @@ const mapStatus = (status) => {
 };
 
 const planFromStripeSub = (sub) => {
-  if (sub?.metadata?.plan === "PRO" || sub?.metadata?.plan === "PLUS") return "PRO";
+  if (sub?.metadata?.tier === "PLUS" || sub?.metadata?.plan === "PLUS") return "PLUS";
+  if (sub?.metadata?.plan === "PRO") return "PRO";
   if (sub?.metadata?.plan === "BASIC") return "BASIC";
   const priceId = sub?.items?.data?.[0]?.price?.id;
-  if (priceId && (priceId === env.STRIPE_PRO_PRICE_ID || priceId === env.STRIPE_PLUS_PRICE_ID)) return "PRO";
+  if (priceId && priceId === env.STRIPE_PLUS_PRICE_ID) return "PLUS";
+  if (priceId && priceId === env.STRIPE_PRO_PRICE_ID) return "PRO";
   return "BASIC";
 };
 
@@ -123,7 +125,7 @@ export const handleStripeWebhook = async (req, res) => {
           if (user?.email) {
             const name = user.displayName || user.firstName || null;
             const trialEnd = sub.trial_end ? new Date(sub.trial_end * 1000) : null;
-            const planDisplay = sub?.metadata?.tier === "PLUS" ? "Plus" : (updateData.plan === 'PRO' ? 'Plus' : 'Basic');
+            const planDisplay = (sub?.metadata?.tier === "PLUS" || updateData.plan === "PLUS" || updateData.plan === "PRO") ? "Plus" : "Basic";
             await sendEmail({
               to: user.email,
               subject: `Welcome to ${planDisplay} — Let's make your music sound incredible`,

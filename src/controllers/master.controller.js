@@ -19,7 +19,7 @@ import fs from "fs";
 import fsp from "fs/promises";
 import path from "path";
 
-const ALLOWED_PLANS = ["BASIC", "PRO"];
+const ALLOWED_PLANS = ["BASIC", "PLUS", "PRO"];
 
 const checkUserPlan = async (req) => {
   try {

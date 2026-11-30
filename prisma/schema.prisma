@@ -75,6 +75,7 @@ model Master {
 
 enum Plan {
   BASIC
+  PLUS
   PRO
 }
 

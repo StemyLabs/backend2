@@ -187,7 +187,7 @@ export const subscriptionWelcomeEmail = (firstName, plan, trialEndsAt, url) => {
         day: "numeric",
       })
     : null;
-  const planLabel = plan === "PRO" ? "Pro" : "Basic";
+  const planLabel = plan === "PLUS" ? "Plus" : (plan === "PRO" ? "Pro" : "Basic");
   return LAYOUT(`
   <h1 style="font-family:${FONT_BODY};font-size:22px;font-weight:800;line-height:1.25;color:${C.bone};margin:0 0 16px 0;">Welcome to ${planLabel}!</h1>
   <p style="margin:0 0 12px 0;color:${C.muted};">Hey ${firstName || "artist"},</p>
