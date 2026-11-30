@@ -7,15 +7,26 @@ export const recordMixCheck = async (req, res) => {
 
     const user = await prisma.user.findUnique({
       where: { id: req.userId },
-      select: { id: true, plan: true },
+      select: {
+        id: true,
+        plan: true,
+        subscriptions: {
+          where: { status: { in: ["ACTIVE", "TRIALING"] } },
+          orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
+          take: 1,
+          select: { plan: true, status: true },
+        },
+      },
     });
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
 
-    // Basic plan: 1 free check quota enforcement
-    const isProOrPlus = user.plan === "PRO";
+    // Basic plan: 1 free check quota enforcement (Plus and Pro get unlimited checks)
+    const activeSub = user.subscriptions?.[0] || null;
+    const effectivePlan = String(activeSub?.plan || user.plan || "BASIC").toUpperCase();
+    const isProOrPlus = effectivePlan === "PLUS" || effectivePlan === "PRO";
 
     // Count user's total past mix checks
     const userMasters = await prisma.master.findMany({
@@ -92,12 +103,25 @@ export const getMixCheckHistory = async (req, res) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: req.userId },
-      select: { id: true, plan: true },
+      select: {
+        id: true,
+        plan: true,
+        subscriptions: {
+          where: { status: { in: ["ACTIVE", "TRIALING"] } },
+          orderBy: [{ updatedAt: "desc" }, { createdAt: "desc" }],
+          take: 1,
+          select: { plan: true, status: true },
+        },
+      },
     });
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
+
+    const activeSub = user.subscriptions?.[0] || null;
+    const effectivePlan = String(activeSub?.plan || user.plan || "BASIC").toUpperCase();
+    const isUnlimited = effectivePlan === "PLUS" || effectivePlan === "PRO";
 
     const masters = await prisma.master.findMany({
       where: { userId: req.userId },
@@ -134,8 +158,8 @@ export const getMixCheckHistory = async (req, res) => {
     return res.json({
       songs,
       totalChecks: totalChecksCount,
-      plan: user.plan,
-      isUnlimited: user.plan === "PRO",
+      plan: effectivePlan,
+      isUnlimited,
     });
   } catch (err) {
     console.error("[MIXCHECK] get history error:", err);
