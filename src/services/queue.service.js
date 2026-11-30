@@ -567,11 +567,9 @@ const runMasteringJob = async (jobData) => {
     })();
 
     if (master.user?.email) {
-      const downloadToken = createAccessToken(master.userId);
-      const apiBaseUrl = env.APP_BASE_URL.replace(/\/+$/, "");
       const frontendUrl = env.FRONTEND_URL.replace(/\/+$/, "");
-      const downloadUrl = `${apiBaseUrl}/api/masters/${masterId}/download?token=${encodeURIComponent(downloadToken)}`;
       const dashboardUrl = `${frontendUrl}/dashboard`;
+      const downloadUrl = `${dashboardUrl}?master=${encodeURIComponent(masterId)}`;
       await sendEmail({
         to: master.user.email,
         subject: "Your Stemy master is ready — Download Now",

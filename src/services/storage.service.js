@@ -60,7 +60,7 @@ const toPublicUrl = (key) => {
   return null;
 };
 
-export const uploadBuffer = async ({ key, body, contentType }) => {
+export const uploadBuffer = async ({ key, body, contentType, isPublic = false }) => {
   if (!s3) {
     const filePath = localStoragePath(key);
     await fsp.mkdir(path.dirname(filePath), { recursive: true });
@@ -77,18 +77,18 @@ export const uploadBuffer = async ({ key, body, contentType }) => {
     }),
   );
 
-  const publicUrl = toPublicUrl(key);
-  if (publicUrl) return publicUrl;
-
-  // Fallback: construct R2 public URL manually
-  if (env.R2_PUBLIC_BASE_URL) {
-    return `${env.R2_PUBLIC_BASE_URL.replace(/\/+$/, "")}/${key.replace(/^\/+/, "")}`;
+  if (isPublic) {
+    const publicUrl = toPublicUrl(key);
+    if (publicUrl) return publicUrl;
+    if (env.R2_PUBLIC_BASE_URL) {
+      return `${env.R2_PUBLIC_BASE_URL.replace(/\/+$/, "")}/${key.replace(/^\/+/, "")}`;
+    }
   }
 
   return `r2://${env.R2_BUCKET}/${key}`;
 };
 
-export const uploadStream = async ({ key, stream, contentType, contentLength }) => {
+export const uploadStream = async ({ key, stream, contentType, contentLength, isPublic = false }) => {
   if (!s3) {
     const filePath = localStoragePath(key);
     await fsp.mkdir(path.dirname(filePath), { recursive: true });
@@ -106,7 +106,11 @@ export const uploadStream = async ({ key, stream, contentType, contentLength }) 
     }),
   );
 
-  return toPublicUrl(key) || `r2://${env.R2_BUCKET}/${key}`;
+  if (isPublic) {
+    return toPublicUrl(key) || `r2://${env.R2_BUCKET}/${key}`;
+  }
+
+  return `r2://${env.R2_BUCKET}/${key}`;
 };
 
 /** Extract the R2/S3 object key from a stored URL. Returns null for local or invalid URLs. */
