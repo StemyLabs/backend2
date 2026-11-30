@@ -168,7 +168,114 @@ export const buildId3Tags = (metadata, artworkBuffer = null) => {
   return Object.keys(tags).length ? tags : null;
 };
 
-/** Embed ID3v2 tags and APIC cover art onto a WAV file. */
+const findRiffStart = (buf) => {
+  if (!buf || buf.length < 12) return -1;
+  if (buf.subarray(0, 4).toString("ascii") === "RIFF" && buf.subarray(8, 12).toString("ascii") === "WAVE") {
+    return 0;
+  }
+  // Repair WAVs corrupted by prepended ID3v2 header
+  if (buf.subarray(0, 3).toString("ascii") === "ID3" && buf.length >= 10) {
+    const id3Size =
+      ((buf[6] & 0x7f) << 21) |
+      ((buf[7] & 0x7f) << 14) |
+      ((buf[8] & 0x7f) << 7) |
+      (buf[9] & 0x7f);
+    const riffOffset = 10 + id3Size;
+    if (
+      riffOffset + 12 <= buf.length &&
+      buf.subarray(riffOffset, riffOffset + 4).toString("ascii") === "RIFF" &&
+      buf.subarray(riffOffset + 8, riffOffset + 12).toString("ascii") === "WAVE"
+    ) {
+      return riffOffset;
+    }
+  }
+  return -1;
+};
+
+const makeRiffChunk = (fourCC, payload) => {
+  const pad = payload.length % 2 === 1 ? Buffer.from([0]) : Buffer.alloc(0);
+  const header = Buffer.alloc(8);
+  header.write(fourCC, 0, 4, "ascii");
+  header.writeUInt32LE(payload.length, 4);
+  return Buffer.concat([header, payload, pad]);
+};
+
+const buildRiffListInfoChunk = (metadata) => {
+  if (!metadata || typeof metadata !== "object") return null;
+  const copyright =
+    metadata.copyright ||
+    (metadata.copyrightYear ? `℗ ${metadata.copyrightYear}` : null);
+  const commentParts = [];
+  if (metadata.comment) commentParts.push(String(metadata.comment));
+  if (metadata.upc) commentParts.push(`UPC:${metadata.upc}`);
+  if (metadata.explicit) commentParts.push(`Content:${metadata.explicit}`);
+  if (metadata.bpm) commentParts.push(`BPM:${metadata.bpm}`);
+  if (metadata.key) commentParts.push(`Key:${metadata.key}`);
+  if (metadata.label) commentParts.push(`Label:${metadata.label}`);
+
+  const fields = [
+    ["INAM", metadata.title],
+    ["IART", metadata.artist],
+    ["IPRD", metadata.album],
+    ["ICRD", metadata.year],
+    ["IGNR", metadata.genre],
+    ["ICOP", copyright],
+    ["ISRC", metadata.isrc],
+    ["ITRK", metadata.track],
+    ["ICMW", metadata.composer],
+    ["ICMT", commentParts.length ? commentParts.join(" | ") : null],
+    ["IPUB", metadata.publisher || metadata.label],
+  ];
+
+  const subchunks = [];
+  for (const [id, val] of fields) {
+    const str = val != null ? String(val).trim() : "";
+    if (!str) continue;
+    const raw = Buffer.from(`${str}\0`, "utf8");
+    subchunks.push(makeRiffChunk(id, raw));
+  }
+  if (!subchunks.length) return null;
+  return makeRiffChunk("LIST", Buffer.concat([Buffer.from("INFO", "ascii"), ...subchunks]));
+};
+
+/** Read ID3 tags from inside a WAV RIFF `id3 ` chunk (or prepended ID3 if legacy). */
+export const readWavId3Tags = async (wavPath) => {
+  if (!fs.existsSync(wavPath)) return null;
+  try {
+    const buf = await fsp.readFile(wavPath);
+    const riffStart = findRiffStart(buf);
+    if (riffStart < 0) return null;
+    let pos = riffStart + 12;
+    while (pos + 8 <= buf.length) {
+      const ckId = buf.subarray(pos, pos + 4).toString("ascii");
+      const ckSize = buf.readUInt32LE(pos + 4);
+      const dataStart = pos + 8;
+      const dataEnd = Math.min(buf.length, dataStart + ckSize);
+      if (ckId.toLowerCase() === "id3 ") {
+        return NodeID3.read(buf.subarray(dataStart, dataEnd));
+      }
+      pos = dataStart + ckSize + (ckSize % 2);
+    }
+    if (riffStart > 0) {
+      return NodeID3.read(buf.subarray(0, riffStart));
+    }
+  } catch {}
+  return null;
+};
+
+/** Strip any prepended ID3v2 header before RIFF...WAVE if present. */
+export const repairWavHeaderIfNeeded = async (wavPath) => {
+  if (!fs.existsSync(wavPath)) return false;
+  const buf = await fsp.readFile(wavPath);
+  const riffStart = findRiffStart(buf);
+  if (riffStart <= 0) return false;
+  const cleanBuf = buf.subarray(riffStart);
+  await fsp.writeFile(wavPath, cleanBuf);
+  console.log(`[WAV] Repaired prepended ID3 header (${riffStart} bytes stripped) on ${path.basename(wavPath)}`);
+  return true;
+};
+
+/** Embed LIST/INFO and ID3v2 (`id3 `) chunk INSIDE the WAV RIFF container (never in front of RIFF). */
 export const embedWavMetadata = async (wavPath, metadata, artworkBuffer = null) => {
   if (!fs.existsSync(wavPath)) return false;
   let artBuf = artworkBuffer;
@@ -177,12 +284,54 @@ export const embedWavMetadata = async (wavPath, metadata, artworkBuffer = null) 
   }
   const tags = buildId3Tags(metadata, artBuf);
   if (!tags) return false;
+
   try {
-    const ok = NodeID3.write(tags, wavPath);
-    console.log(`[WAV] Embedded ID3 metadata & cover art: ${path.basename(wavPath)} (ok=${ok}, art=${artBuf ? artBuf.length + " bytes" : "none"})`);
-    return ok;
+    const rawBuf = await fsp.readFile(wavPath);
+    const riffStart = findRiffStart(rawBuf);
+    if (riffStart < 0) {
+      console.warn(`[WAV] Invalid RIFF/WAVE header, skipping metadata embed: ${path.basename(wavPath)}`);
+      return false;
+    }
+
+    const riffBuf = riffStart > 0 ? rawBuf.subarray(riffStart) : rawBuf;
+    const chunks = [riffBuf.subarray(0, 12)];
+    let pos = 12;
+
+    while (pos + 8 <= riffBuf.length) {
+      const ckId = riffBuf.subarray(pos, pos + 4).toString("ascii");
+      const ckSize = riffBuf.readUInt32LE(pos + 4);
+      const ckEnd = Math.min(riffBuf.length, pos + 8 + ckSize + (ckSize % 2));
+
+      const isOldId3 = ckId.toLowerCase() === "id3 ";
+      const isOldInfo =
+        ckId === "LIST" &&
+        pos + 12 <= riffBuf.length &&
+        riffBuf.subarray(pos + 8, pos + 12).toString("ascii") === "INFO";
+
+      if (!isOldId3 && !isOldInfo) {
+        chunks.push(riffBuf.subarray(pos, ckEnd));
+      }
+      pos = ckEnd;
+    }
+
+    const infoChunk = buildRiffListInfoChunk(metadata);
+    if (infoChunk) chunks.push(infoChunk);
+
+    const id3Buffer = NodeID3.create(tags);
+    if (id3Buffer?.length) {
+      chunks.push(makeRiffChunk("id3 ", id3Buffer));
+    }
+
+    const outBuf = Buffer.concat(chunks);
+    outBuf.writeUInt32LE(outBuf.length - 8, 4);
+    await fsp.writeFile(wavPath, outBuf);
+
+    console.log(
+      `[WAV] Embedded RIFF-safe LIST/INFO + id3 chunk: ${path.basename(wavPath)} (art=${artBuf ? artBuf.length + " bytes" : "none"})`
+    );
+    return true;
   } catch (err) {
-    console.warn(`[WAV] Failed to embed ID3 tags: ${err.message}`);
+    console.warn(`[WAV] Failed to embed RIFF-safe metadata: ${err.message}`);
     return false;
   }
 };

@@ -8,6 +8,8 @@ import {
   ensureWavOnDisk,
   resolveLocalWavPath,
   embedWavMetadata,
+  readWavId3Tags,
+  repairWavHeaderIfNeeded,
   resolveArtworkBuffer,
 } from "../services/audio-export.service.js";
 import NodeID3 from "node-id3";
@@ -188,7 +190,8 @@ const streamFileDownload = (res, filePath, master, { contentType, ext, requested
 
 const streamWavDownload = async (res, filePath, master, requestedFilename = null) => {
   try {
-    const existing = NodeID3.read(filePath);
+    await repairWavHeaderIfNeeded(filePath);
+    const existing = await readWavId3Tags(filePath);
     if (!existing?.image?.imageBuffer && master?.metadata) {
       const artBuf = await resolveArtworkBuffer(master.id, master.metadata);
       if (artBuf?.length) {

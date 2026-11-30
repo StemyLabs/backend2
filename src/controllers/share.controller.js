@@ -2,7 +2,13 @@ import fs from "fs";
 import path from "path";
 import { prisma } from "../lib/prisma.js";
 import { MASTER_TMP_DIR } from "../utils/master-temp.js";
-import { resolveLocalWavPath } from "../services/audio-export.service.js";
+import {
+  ensureWavOnDisk,
+  getMasterMp3Path,
+  repairWavHeaderIfNeeded,
+  resolveLocalWavPath,
+} from "../services/audio-export.service.js";
+import { getDownloadUrl } from "../services/storage.service.js";
 
 // Helper to create clean URL-safe slugs
 function slugify(text) {
@@ -80,9 +86,7 @@ export const createOrUpdateSharePage = async (req, res) => {
     const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost:8000";
     const proto = req.headers["x-forwarded-proto"] || req.protocol || "http";
     const streamFallbackUrl = `${proto}://${host}/api/share-pages/${encodeURIComponent(slug)}/stream`;
-    const resolvedAudioUrl = (master.outputUrl && master.outputUrl.startsWith("http"))
-      ? master.outputUrl
-      : streamFallbackUrl;
+    const resolvedAudioUrl = streamFallbackUrl;
 
     const sharePage = {
       id: master.id,
@@ -187,11 +191,9 @@ export const getSharePage = async (req, res) => {
     }
 
     // Ensure audioUrl is playable over HTTP
-    if (!page.audioUrl || !page.audioUrl.startsWith("http")) {
-      const proto = req.headers["x-forwarded-proto"] || req.protocol || "http";
-      const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost:8000";
-      page.audioUrl = `${proto}://${host}/api/share-pages/${encodeURIComponent(page.slug || page.id)}/stream`;
-    }
+    const proto = req.headers["x-forwarded-proto"] || req.protocol || "http";
+    const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost:8000";
+    page.audioUrl = `${proto}://${host}/api/share-pages/${encodeURIComponent(page.slug || page.id)}/stream`;
 
     // Get owner social links
     let socialLinks = {};
@@ -269,11 +271,9 @@ export const updateSharePageSettings = async (req, res) => {
     }
 
     // Ensure audioUrl is playable over HTTP
-    if (!page.audioUrl || !page.audioUrl.startsWith("http")) {
-      const proto = req.headers["x-forwarded-proto"] || req.protocol || "http";
-      const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost:8000";
-      page.audioUrl = `${proto}://${host}/api/share-pages/${encodeURIComponent(page.slug || page.id)}/stream`;
-    }
+    const proto = req.headers["x-forwarded-proto"] || req.protocol || "http";
+    const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost:8000";
+    page.audioUrl = `${proto}://${host}/api/share-pages/${encodeURIComponent(page.slug || page.id)}/stream`;
 
     await prisma.master.update({
       where: { id: master.id },
@@ -532,34 +532,42 @@ export const streamShareAudio = async (req, res) => {
       return res.status(403).json({ message: "This track is private" });
     }
 
-    // Remote HTTP output
-    if (master.outputUrl && master.outputUrl.startsWith("http")) {
-      return res.redirect(master.outputUrl);
+    // Stream lightweight 320kbps MP3 for Share Player playback (#62), sourcing WAV from disk or private R2
+    let wavPath = null;
+    try {
+      wavPath = await ensureWavOnDisk(master);
+    } catch (fetchErr) {
+      console.warn("[SHARE] ensureWavOnDisk failed, checking local fallbacks:", fetchErr.message);
+      wavPath = resolveLocalWavPath(master);
     }
 
-    // Local file on disk
-    let diskPath = resolveLocalWavPath(master);
-    if (!diskPath || !fs.existsSync(diskPath)) {
+    if (!wavPath || !fs.existsSync(wavPath)) {
       const standardOut = path.join(MASTER_TMP_DIR, `${master.id}.wav`);
       if (fs.existsSync(standardOut)) {
-        diskPath = standardOut;
-      } else {
-        const standardSrc = path.join(MASTER_TMP_DIR, `${master.id}-source.wav`);
-        if (fs.existsSync(standardSrc)) {
-          diskPath = standardSrc;
-        } else if (master.sourceUrl?.startsWith("local://")) {
-          const key = master.sourceUrl.replace("local://", "");
-          const candidate = path.join(MASTER_TMP_DIR, path.basename(key));
-          if (fs.existsSync(candidate)) diskPath = candidate;
-        }
+        wavPath = standardOut;
+      } else if (master.sourceUrl?.startsWith("local://")) {
+        const key = master.sourceUrl.replace("local://", "");
+        const candidate = path.join(MASTER_TMP_DIR, path.basename(key));
+        if (fs.existsSync(candidate)) wavPath = candidate;
       }
     }
 
-    if (!diskPath || !fs.existsSync(diskPath)) {
+    if (!wavPath || !fs.existsSync(wavPath)) {
       return res.status(404).json({ message: "Audio file not available on server" });
     }
 
-    const stat = fs.statSync(diskPath);
+    await repairWavHeaderIfNeeded(wavPath);
+
+    let streamPath = wavPath;
+    let contentType = "audio/wav";
+    try {
+      streamPath = await getMasterMp3Path(master.id, wavPath, master.metadata);
+      contentType = "audio/mpeg";
+    } catch (mp3Err) {
+      console.warn("[SHARE] MP3 transcode fallback to WAV stream:", mp3Err.message);
+    }
+
+    const stat = fs.statSync(streamPath);
     const fileSize = stat.size;
     const range = req.headers.range;
 
@@ -568,12 +576,12 @@ export const streamShareAudio = async (req, res) => {
       const start = parseInt(parts[0], 10);
       const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
       const chunksize = end - start + 1;
-      const file = fs.createReadStream(diskPath, { start, end });
+      const file = fs.createReadStream(streamPath, { start, end });
       const head = {
         "Content-Range": `bytes ${start}-${end}/${fileSize}`,
         "Accept-Ranges": "bytes",
         "Content-Length": chunksize,
-        "Content-Type": "audio/wav",
+        "Content-Type": contentType,
       };
       res.writeHead(206, head);
       file.pipe(res);
@@ -581,10 +589,10 @@ export const streamShareAudio = async (req, res) => {
       const head = {
         "Content-Length": fileSize,
         "Accept-Ranges": "bytes",
-        "Content-Type": "audio/wav",
+        "Content-Type": contentType,
       };
       res.writeHead(200, head);
-      fs.createReadStream(diskPath).pipe(res);
+      fs.createReadStream(streamPath).pipe(res);
     }
   } catch (err) {
     console.error("[SHARE] streamShareAudio error:", err);
@@ -621,8 +629,9 @@ export const downloadShareMp3 = async (req, res) => {
       return res.status(403).json({ message: "Downloads are not enabled for this track" });
     }
 
-    if (master.outputUrl && master.outputUrl.startsWith("http")) {
-      return res.redirect(master.outputUrl);
+    if (master.outputUrl && !master.outputUrl.startsWith("local://")) {
+      const signedUrl = await getDownloadUrl(master.outputUrl, 900);
+      return res.redirect(signedUrl);
     }
 
     let diskPath = resolveLocalWavPath(master);
