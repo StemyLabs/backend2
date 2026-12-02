@@ -305,7 +305,8 @@ export const createQuickMaster = async (req, res) => {
 
       let artUrl = null;
       try {
-        const artKey = `artwork/${req.userId}/${Date.now()}-${artwork.originalname}`;
+        const safeArtName = (artwork.originalname || "cover-art.jpg").replace(/[^\w.\-]+/g, "_");
+        const artKey = `artwork/${req.userId}/${Date.now()}-${safeArtName}`;
         const artType = artwork.mimetype || "image/jpeg";
         if (artwork.path && fs.existsSync(artwork.path)) {
           const artStat = await fsp.stat(artwork.path);
@@ -314,12 +315,14 @@ export const createQuickMaster = async (req, res) => {
             stream: fs.createReadStream(artwork.path),
             contentType: artType,
             contentLength: artStat.size,
+            isPublic: true,
           });
         } else if (artwork.buffer) {
           artUrl = await uploadBuffer({
             key: artKey,
             body: artwork.buffer,
             contentType: artType,
+            isPublic: true,
           });
         }
       } catch (artErr) {
