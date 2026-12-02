@@ -78,8 +78,9 @@ export const createOrUpdateSharePage = async (req, res) => {
 
     const existingPage = currentMeta.sharePage || {};
 
+    const cleanSourceTitle = String(master.sourceName || "").replace(/\.[^/.]+$/, "");
     const safeArtist = (artist || currentMeta.artist || "Artist").trim();
-    const safeTitle = (title || currentMeta.title || master.sourceName || "Track").trim();
+    const safeTitle = (title || currentMeta.title || cleanSourceTitle || "Track").trim();
     const shortId = master.id.slice(0, 8);
     const slug = existingPage.slug || `${slugify(safeArtist)}-${slugify(safeTitle)}-${shortId}`;
 
