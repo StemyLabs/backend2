@@ -146,13 +146,6 @@ export const buildId3Tags = (metadata, artworkBuffer = null) => {
     if (commentParts.length) {
       set("comment", { language: "eng", text: commentParts.join(" | ") });
     }
-
-    if (meta.upc) {
-      tags.userDefinedText = [
-        ...(Array.isArray(tags.userDefinedText) ? tags.userDefinedText : []),
-        { description: "UPC", value: String(meta.upc).trim() },
-      ];
-    }
   }
 
   if (artworkBuffer?.length) {
