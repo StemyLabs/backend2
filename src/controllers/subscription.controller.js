@@ -249,6 +249,8 @@ export const createCheckoutSession = async (req, res) => {
         },
       },
       allow_promotion_codes: true,
+      adaptive_pricing: { enabled: true },
+      locale: "auto",
       payment_method_collection: "if_required",
       success_url: successUrl,
       cancel_url: cancelUrl,

@@ -254,6 +254,43 @@ export const runRetentionPurge = async ({
     }
   }
 
+  // #114: Basic plan rolling 30-day master purge (Plus/Pro kept forever while active)
+  try {
+    const retentionDays = Number.isFinite(env.FILE_RETENTION_DAYS) ? env.FILE_RETENTION_DAYS : 30;
+    const cutoff = new Date(now.getTime() - retentionDays * 86400000);
+    const expiredBasicMasters = await db.master.findMany({
+      where: {
+        filesPurgedAt: null,
+        createdAt: { lt: cutoff },
+        user: {
+          subscriptions: {
+            some: { status: { in: ["ACTIVE", "TRIALING"] }, plan: "BASIC" },
+            none: { status: { in: ["ACTIVE", "TRIALING"] }, plan: { in: ["PLUS", "PRO"] } },
+          },
+        },
+      },
+      take: batchSize,
+    });
+    for (const master of expiredBasicMasters) {
+      const result = await purgeMasterFiles({ master, deleteFile });
+      if (result.purged) {
+        await db.master.update({
+          where: { id: master.id },
+          data: result.updateData,
+        });
+        summary.purgedMasters += 1;
+      } else if (result.reason === "delete_failed") {
+        summary.errors.push({
+          userId: master.userId,
+          masterId: master.id,
+          failed: result.failed,
+        });
+      }
+    }
+  } catch (err) {
+    summary.errors.push({ scope: "basic_30d_purge", error: err.message });
+  }
+
   return summary;
 };
 
